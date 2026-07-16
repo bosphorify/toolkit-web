@@ -1,0 +1,111 @@
+{
+  "$comment": "Dogfood config: describes the presser repo's shape for toolcase. Used with --root <path-to-presser>. Parity target: 17 slices, 5 transport edges, 2 sanctioned @x edges, 0 lateral/up debt — identical to presser's own tools/fsd-graph.mjs.",
+  "srcDir": "src",
+  "alias": "@/",
+  "extensions": [".ts", ".tsx"],
+  "exclude": ["\\.(test|prop|mut)\\.(ts|tsx)$", "\\.d\\.ts$", "routeTree\\.gen\\.ts$"],
+  "segments": ["ui", "model", "lib", "api", "server", "config"],
+  "layers": {
+    "app": { "rank": 0, "paths": ["app", "plugins", "router.tsx", "server.ts", "*"], "slices": "single" },
+    "pages": { "rank": 1, "paths": ["routes"], "slices": "single" },
+    "widgets": { "rank": 2, "paths": ["widgets"], "slices": "subdir" },
+    "features": { "rank": 3, "paths": ["features"], "slices": "subdir" },
+    "entities": { "rank": 4, "paths": ["entities"], "slices": "subdir" },
+    "shared": { "rank": 5, "paths": ["shared"], "slices": "subdir", "peersAllowed": true }
+  },
+  "sockets": ["app/api", "app/server"],
+  "xConvention": "server/@x",
+  "serverSegments": ["server"],
+  "debtLedger": "tools/fsd-debt.json",
+  "tiers": {
+    "gate": ["graph-debt", "server-isolation", "barrel-purity", "single-loader", "cycles", "secret-hygiene", "env-discipline"],
+    "audit": ["naming", "fake-live-pairing", "contract-snapshot", "bundle-isolation", "schema-drift"]
+  },
+  "checks": {
+    "serverIsolation": {
+      "exempt": ["server.ts", "routes", "plugins", "app"]
+    },
+    "singleLoader": [
+      {
+        "name": "db-driver",
+        "modules": ["@neondatabase", "drizzle-orm/neon-serverless"],
+        "loaders": ["shared/server/db.ts"]
+      },
+      {
+        "name": "cookie-io",
+        "modules": ["@tanstack/react-start/server"],
+        "loaders": [
+          "entities/session/server/auth-live.ts",
+          "shared/server/auth/fake-adapter.ts",
+          "shared/server/auth/session.ts"
+        ]
+      },
+      {
+        "name": "csp-policy",
+        "targets": ["shared/server/csp.ts"],
+        "loaders": ["routes/runner-frame.ts", "shared/server/csp-header.ts"]
+      },
+      {
+        "name": "stylesheet-entry",
+        "targets": ["styles.css"],
+        "loaders": ["routes/__root.tsx"]
+      },
+      {
+        "name": "frame-side",
+        "modules": ["virtual:frame-vendor"],
+        "targets": [
+          "shared/server/frame-html.ts",
+          "shared/server/frame-vendor.ts",
+          "shared/server/frame-fixture.ts"
+        ],
+        "loaders": [
+          "routes/runner-frame.ts",
+          "routes/frame-vendor.$name.ts",
+          "routes/frame-fixture.ts",
+          "plugins/frame-vendor.ts"
+        ]
+      },
+      {
+        "name": "render-harness",
+        "targets": ["shared/lib/runner/render-harness.ts"],
+        "loaders": []
+      }
+    ],
+    "envDiscipline": {
+      "allow": [
+        "shared/lib/mode-state.ts",
+        "shared/server/db.ts",
+        "shared/server/email.ts",
+        "shared/server/auth/better-auth.ts",
+        "shared/server/auth/session.ts",
+        "entities/document/server/document.router.ts",
+        "entities/run-quota/server/run-quota.router.ts",
+        "entities/session/server/auth-live.ts",
+        "features/run-agent/lib/agent-mode.ts",
+        "features/run-agent/server/agent-sign.ts",
+        "features/run-agent/server/run-agent.router.ts",
+        "features/sign-in/server/sign-in.router.ts",
+        "routes/runner-frame.ts"
+      ]
+    },
+    "secretHygiene": {
+      "allow": []
+    },
+    "fakeLivePairing": {
+      "pairs": {
+        "entities/session/server/auth-live.ts": "shared/server/auth/fake-adapter.ts"
+      }
+    },
+    "naming": {
+      "exempt": ["routes"],
+      "libReactExempt": ["shared/lib/runner/render-harness.ts"]
+    },
+    "contractSnapshot": {
+      "file": "fsd-contracts.json"
+    },
+    "bundleIsolation": {
+      "clientDir": "dist/client",
+      "markers": ["@neondatabase", "drizzle-orm/neon-serverless", "BETTER_AUTH_SECRET", "UPSTASH_BOX_API_KEY", "RESEND_API_KEY"]
+    }
+  }
+}
