@@ -1,0 +1,45 @@
+# The Check Manifest
+
+One row per check — the complete catalog, including checks not yet
+implemented (marked **planned** / **bring-your-own**), so this table is the
+single place to see what the toolkit can enforce. One enforcement per rule:
+each check owns its rule exclusively; no two scripts ever check the same
+thing.
+
+Tiers (declared in `fsd.config.json` → `tiers`): **gate** = CI-blocking,
+**audit** = advisory report, **view** = a lens, never an exit code. Promoting
+audit→gate is a config edit, not a code change.
+
+| Check | Script | Default tier | What failing means | How to fix |
+| --- | --- | --- | --- | --- |
+| graph-debt | `tools/fsd-graph.mjs --check` | gate | A lateral (same-layer peer) or upward runtime edge exists that is not in `fsd-debt.json` — new coupling drifted in; or a ledgered edge no longer exists — the ledger overstates debt. | Pay the edge down (merge → extract down → compose higher → @x), or ledger it with a reason. For paid debt: delete the ledger line. |
+| server-isolation | `tools/checks/server-isolation.mjs` | gate | Client-reachable code statically runtime-imports a `server/` segment — server code (drivers, secrets) can reach the client bundle. | Move code into a server segment, cross via dynamic `import()` at the transport seam, or make it `import type`. Exemptions: `checks.serverIsolation.exempt`. |
+| barrel-purity | `tools/checks/barrel-purity.mjs` | gate | A slice's root `index.ts` re-exports **runtime** server code — the client-safe surface is contaminated. | Make the re-export `export type { … }`, or move it to the slice's `server/index.ts` barrel. |
+| single-loader | `tools/checks/single-loader.mjs` | gate | A declared module (DB driver, cookie IO, a policy file, an asset) is imported by a file outside its declared loader set — a confinement law broke. `loaders: []` entries are forbidden-import rules. | Route the dependency through the declared seam module; update `checks.singleLoader` only when the seam deliberately moved. |
+| cycles | `tools/checks/cycles.mjs` | gate | Slices runtime-import each other in a loop (through peer-lawful layers or @x). Type-only and declared-socket (transport) edges are excluded — the socket IS the sanctioned composition-root loop. | Extract the shared part downward, or invert the weaker dependency. |
+| secret-hygiene | `tools/checks/secret-hygiene.mjs` | gate | A key-shaped string (PEM, AWS/GitHub/Slack/Google/sk-style token, JWT, passworded connection string) is git-tracked, or `.env` is not git-ignored. | Rotate the credential (it is burned), purge it, ignore `.env`. False positive → `checks.secretHygiene.allow` with review. |
+| view-purity | `tools/checks/view-purity.mjs` | gate | A `*-view.tsx` pure view imports outside its allowlist (`viewImports` prefixes / `viewPackages`) — a store, transport client, or host-framework wrapper leaked into the props seam. | Move the wiring to the wrapper component; pass the value in as a prop. Views may import other views and `shared/ui`. |
+| env-discipline | `tools/checks/env-discipline.mjs` | audit | `process.env` / `import.meta.env` is read outside the declared modules (`checks.envDiscipline.allow`) — the app's env surface is no longer one reviewable list. Stale allow entries also fail (exact-ledger doctrine). | Pass config down as a parameter from a declared seam, or declare the new seam. Remove stale entries. |
+| naming | `tools/checks/naming.mjs` | audit | A file is not kebab-case, a `use-*` file exports no `use*` hook, or a `lib/` module runtime-imports React (lib is pure logic). | Rename; export the promised hook (or rename to `*-store.ts` if it is a store); move React code to `ui/`/`model/`. Framework-named trees: `checks.naming.exempt`. |
+| fake-live-pairing | `tools/checks/fake-live-pairing.mjs` | audit | A `*-live.*` adapter has no `*-fake.*` sibling (or declared pair) — a live path the deterministic suite cannot exercise. | Write the fake behind the same interface; or declare the cross-directory pair in `checks.fakeLivePairing.pairs`. |
+| contract-snapshot | `tools/checks/contract-snapshot.mjs` | audit | A slice's public surface (root/server barrel exports) drifted from the committed snapshot — an unreviewed contract change. | If intended: `--update` and commit the diff alongside the change. If not: restore the export. |
+| bundle-isolation | `tools/checks/bundle-isolation.mjs` | audit | Post-build: a configured server-only marker (driver name, secret env var) appears in the client dist — the build shipped server code. Skips when no build output (use `--strict` in CI after the build step). | Find the static import that crossed the seam (server-isolation narrows it); check the build-time env split. |
+| schema-drift | `tools/checks/schema-drift.mjs` | audit | The configured generator command (brand slot: `drizzle-kit generate`, `prisma migrate diff`, …) produced changes under the watched migration dirs — schema code drifted past committed migrations. Skips when unconfigured. | Review and commit the generated migration, or revert the schema change. |
+| workbench | — (template, lives in the consuming app) | view — **planned** | Not a pass/fail: a dev-only route (`workbenchRoute`, default `/workbench`) rendering every slice's `*-view.tsx` in a grid of its states, driven by each view's exported states fixture (pending, each stable error, settled). Per-slice visual review with stub values; lives inside the consuming app so shared infra (e.g. an iframe runner route) is available. The graph HTML's slice panels already link to it. Stub vocabulary comes from the stable-error-strings contract — fixtures reference exported constants, never retyped literals. | n/a (a lens, not a gate) |
+| visual-regression | — | audit — **planned** | A screenshot of a view×state fixture (the workbench grid cells) differs from the committed baseline — an unreviewed visual change. Fixture states come from the same exported constants as the workbench (never retyped literals). | Review the diff; re-baseline if intended. Bring-your-own runner (Playwright screenshots + pixel diff) until the toolcase script lands. |
+| mutation audit | — | audit — **bring-your-own** | A security/money module (signing, validation, quota, redaction) has surviving mutants — its tests don't actually pin the behavior. Per-module audit when such a module is born or rewritten, never a repo-score gate. | Run Stryker (JS/TS) on the module; keep the killer tests; document inherent survivors. |
+| CRAP | — | audit — **bring-your-own** | A file is both complex and poorly covered (CRAP = comp² × (1−cov)³ + comp). presser's dependency-free `tools/crap.mjs` (source-scan complexity × node:test coverage) is the reference implementation to port. | Cover it or split it. |
+| DRY | — | audit — **bring-your-own** | Duplicated blocks above threshold (`jscpd` or equivalent). | Extract to the lowest layer with a second real consumer — not before. |
+| dead-exports | — | audit — **planned** | A barrel export no consumer imports — public surface wider than reality (API to maintain, contract-snapshot noise). The graph already collects import names per edge; the diff against barrel exports is the planned implementation. | Delete the export (and its snapshot line). |
+
+## Conventions all checks share
+
+- Every script reads `fsd.config.json` (`--config <path>`, `--root <path>`;
+  defaults: `<cwd>/fsd.config.json`, root = the config's directory).
+- Exit 0 = pass, nonzero = violation; findings go to stderr, one line each,
+  with a "how to fix" tail.
+- Unconfigured optional checks skip with a `·` notice and exit 0 — CI stays
+  green until you opt in.
+- Import analysis never sees brand names; brands appear only as values inside
+  `fsd.config.json` slots (`checks.singleLoader[].modules`,
+  `checks.schemaDrift.command`, `checks.bundleIsolation.markers`, …).

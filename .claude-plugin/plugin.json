@@ -1,0 +1,8 @@
+{
+  "name": "toolcase",
+  "version": "0.1.0",
+  "description": "Brand-agnostic engineering toolkit for FSD TypeScript apps: config-driven dependency graph + debt gate, one-rule structural checks in gate/audit/view tiers, and generators that make structure correct by construction.",
+  "author": {
+    "name": "bosphorify"
+  }
+}
