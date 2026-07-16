@@ -17,8 +17,11 @@
   "xConvention": "server/@x",
   "serverSegments": ["server"],
   "debtLedger": "tools/fsd-debt.json",
+  "viewGlob": "-view\\.[jt]sx$",
+  "viewImports": ["shared/ui"],
+  "viewPackages": ["react"],
   "tiers": {
-    "gate": ["graph-debt", "server-isolation", "barrel-purity", "single-loader", "cycles", "secret-hygiene", "env-discipline"],
+    "gate": ["graph-debt", "server-isolation", "barrel-purity", "single-loader", "cycles", "secret-hygiene", "env-discipline", "view-purity"],
     "audit": ["naming", "fake-live-pairing", "contract-snapshot", "bundle-isolation", "schema-drift"]
   },
   "checks": {

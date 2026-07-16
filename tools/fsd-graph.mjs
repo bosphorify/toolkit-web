@@ -138,7 +138,7 @@ if (argv.includes('--html')) {
   const layers = Object.entries(config.layers)
     .sort((a, b) => a[1].rank - b[1].rank)
     .map(([name, def]) => ({ name, rank: def.rank, peersAllowed: !!def.peersAllowed }));
-  writeFileSync(target, renderHtml(out, layers));
+  writeFileSync(target, renderHtml(out, layers, { workbenchRoute: config.workbenchRoute ?? null }));
   process.stderr.write(`wrote ${target} — ${out.slices.length} slices, ${out.edges.length} edges\n`);
   process.exit(0);
 }

@@ -1,0 +1,160 @@
+# {{PROJECT}} — Engineering Law
+
+{{PROJECT}} is a {{RUNTIME}} SSR app organized by **Feature-Sliced Design
+(FSD v2.1)**. This document is the law of the repo: layers, import rules,
+seams, and testing doctrine. **When code and this document disagree, fix one
+of them in the same change — never let them drift.**
+
+Two companions sit beside this law. `docs/philosophy.md` is the **teaching
+register** — the *why* behind these rules. The FSD dependency **map** is
+generated from the source by the toolcase plugin (`/toolcase:graph`);
+`node <toolcase>/tools/fsd-graph.mjs --check` gates it, failing when a
+cross-slice debt edge drifts from `fsd-debt.json`.
+
+## Layers
+
+| Layer | Location | What lives there |
+| --- | --- | --- |
+| app | `src/app/**` + root entry files | Bootstrap and composition only |
+| pages | `src/routes/**` | File-based routes ARE the pages layer. Page-private code sits in folders beside the route |
+| widgets | `src/widgets/**` | Large self-sufficient UI compositions |
+| features | `src/features/**` | User-facing actions, **verb–noun kebab-case**: `run-report`, `sign-in`, `publish-item` |
+| entities | `src/entities/**` | Domain nouns that own data |
+| shared | `src/shared/**` | Infrastructure only — segments, no slices, **no business rules**: `ui/`, `lib/`, `config/`, `api/`, `server/` |
+
+**Import direction (strict, top → bottom only):** routes → widgets | features
+| entities → shared. Never import a peer on the same layer. When two
+same-layer slices need each other, resolve in order: merge them → extract the
+shared part down (to a lower entity or `shared`) → compose at a higher layer →
+`@x` cross-import as a last resort.
+
+**The transport socket (sanctioned upward edge).** One reach *upward* may be
+sanctioned: any slice may import the app-layer composition-root client, and
+routes may import the composed router it mounts. The typed client is *derived
+from* the composed router — which imports every slice — so it can only live at
+`app`, the one layer allowed to know all slices; yet every slice that calls
+the server must reach it. That reach to the composition root is the
+**transport socket**, not debt. The socket paths are declared in
+`fsd.config.json` (`sockets`); the gate classifies edges landing under them as
+`transport` and does not count them as debt. (Injecting the client down
+through router context would erase the edge but trades a typed import for a
+runtime contract — the import is the better trade here.)
+
+**The `@x` cross-import (FSD v2.1).** A deliberate, reviewed peer dependency is
+expressed through a single explicit surface: `<owner>/server/@x/<consumer>.ts`
+re-exports exactly what `<consumer>` may reach, and the consumer imports that
+path (never the peer's raw internals). This is the ONE sanctioned same-layer
+edge — the gate classifies imports through the configured `xConvention` path
+as `sanctioned`, not debt. An against-the-stack (upward) import is never
+sanctioned by it — direction is checked first. Use `@x` only when the rungs
+above it genuinely bottom out.
+
+**The debt ledger.** Every lateral (same-layer peer) or upward (against the
+layer stack) runtime edge must be listed in `fsd-debt.json` with a reason, or
+CI fails. The ledger is the EXACT allowed set — an edge paid down must be
+deleted from it in the same change (the gate fails on stale entries too), so
+the ledger never overstates nor understates reality. A new debt edge is a
+reviewable event, never silent rot.
+
+**Start simple, extract when needed.** No empty slices "just in case".
+Duplication in route-local code is acceptable until a second real consumer
+justifies extraction. Types and constants live next to their first user.
+
+## Public API of a slice
+
+Every multi-file slice exposes a root `index.ts` with named exports — the
+client-safe surface only. Server code gets its own barrel,
+`<slice>/server/index.ts`. The root `index.ts` may re-export **types** from
+server code, never runtime server code. Import via the path alias, never deep
+paths into another slice.
+
+## Segments
+
+- `ui/` — components. `model/` — hooks/client state. `lib/` — pure logic.
+  `api/` — the client-callable transport seam. `server/` — server-only code:
+  gate/dispatch, live + fake adapters.
+- File names: kebab-case. Server files may use the `name.service.ts` /
+  `name.router.ts` convention.
+
+**The store/view split (the UI's pure-core/IO-shell).** A slice's `ui/`
+segment separates:
+
+- `*-view.tsx` — a **pure view**: props in, JSX out. May import only
+  `shared/ui` (never a state store, never the transport client, never a
+  host-framework wrapper). Machine-enforced by the `view-purity` check; the
+  allowlist is `fsd.config.json`'s `viewImports`. Each view exports a `Props`
+  type and a states fixture enumerating its renderable states (pending, each
+  stable error, settled) — fixture strings reference the exported stable-error
+  constants, never retyped literals.
+- the **wrapper** component (`<name>.tsx`) — the thin glue that knows the
+  store, the transport, and any host framework, and hands pure values down
+  through the props seam.
+- in `model/`: `*-store.ts` is a framework-free store (no React import);
+  `use-*.ts` is the React hook subscribing to it.
+
+`/toolcase:slice` generates this split by construction.
+
+## Server isolation (machine-enforced)
+
+Nothing outside a `server/` segment may runtime-import from one — enforced by
+the toolcase `server-isolation` check (keep exactly one enforcement, not two).
+Exemptions (the framework entry, route server handlers, build plugins, the
+composition root) are declared in `fsd.config.json`. `import type` across the
+boundary is always allowed; dynamic `import()` is the sanctioned seam.
+
+## Earned engineering rules (non-negotiable through all migrations)
+
+- **Pure core / IO shell.** Policy is pure and unit-testable (`lib/`);
+  adapters are thin and environmentally unsuitable code stays in them.
+- **Fake/live parity behind one seam.** Every external dependency (auth via
+  {{AUTH_LIB}}, storage via {{ORM}} on {{PG_HOST}}, third-party APIs) has a
+  fake and a live adapter behind the same interface, selected by env. QA
+  knobs are honored only behind an explicit opt-in env flag; production sets
+  none of these. The deterministic e2e story depends on this — a stack swap
+  that breaks a fake seam is wrong by definition.
+- **Two lines of authorization.** Server code scopes every query by the
+  caller's identity AND the database ({{PG_HOST}} RLS) enforces the same rule
+  beneath it. Any data-layer migration keeps both — "the service layer is the
+  authorization story" is not accepted here.
+- **Parse, don't cast** at every trust boundary (messages, request bodies,
+  stored JSON). Malformed input gets a stable error, never a throw.
+- **Stable error strings are API contract.** Raw failure detail is logged
+  server-side and never reaches a client. Misses that could leak existence
+  are uniform.
+- **Owner-bound signed references** for anything that names a paid/remote
+  resource (HMAC over `userId:id`); verification precedes use.
+- **Deliberate waits are not waste.** UX sleeps, debounces, retry backoffs
+  stay; speed comes from the harness and the build.
+
+## Testing doctrine (two-speed)
+
+**Inner loop** (every change): unit tests + acceptance suite.
+**Full ladder** (once per batch, at the end): + property tests, QA suite,
+CRAP, DRY. Roles/stages do NOT each re-run the full ladder.
+
+Each layer keeps only its irreplaceable job:
+
+1. **Acceptance e2e is the behavioral contract** — UI-driven, transport- and
+   ORM-blind. It is the referee for every migration.
+2. **Unit tests cover pure cores only** (`lib/` segments). UI glue is
+   acceptance's job — no double bookkeeping.
+3. **The QA suite contains only what acceptance cannot express:** adversarial
+   probes (leaks, forged refs, races, hostile input), infra checks, and gated
+   live smokes. Mirror cases of acceptance scenarios are deleted, not
+   maintained.
+4. **Mutation testing is a per-module audit, not a gate.** Run it when a
+   security/money module is born or rewritten; keep the killer tests it
+   produces; do not chase a repo score.
+5. **Structural gates stay** — seconds-cheap: `node <toolcase>/tools/run-checks.mjs
+   --gates` in CI (the tier list lives in `fsd.config.json`).
+6. **Typecheck is a gate**, run in CI.
+7. **No deterministic run may touch a paid/external service.** A gated smoke
+   skips unless its credentials are explicitly exported.
+
+## Specs and roles
+
+Features are specified first: Gherkin in `features/*.feature` (deterministic,
+example-table parameters) + a QA procedure for what lives in the QA suite's
+domain. The six-pack roles (specifier inline; coder/cleaner/architect/
+hardener/QA as subagents — see the `six-pack` skill) apply in full only to
+trust-boundary work; the default is **two-pack**: coder → adversarial QA.

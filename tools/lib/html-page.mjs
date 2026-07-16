@@ -3,8 +3,8 @@
 // edges. Self-contained single file (data embedded, no external requests),
 // theme-aware (prefers-color-scheme light/dark plus a manual toggle).
 
-export function renderHtml(graph, layers) {
-  const data = JSON.stringify({ graph, layers }).replaceAll('</', '<\\/');
+export function renderHtml(graph, layers, options = {}) {
+  const data = JSON.stringify({ graph, layers, workbenchRoute: options.workbenchRoute ?? null }).replaceAll('</', '<\\/');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -74,6 +74,7 @@ export function renderHtml(graph, layers) {
   #panel ul { margin: 0; padding-left: 18px; }
   #panel li { margin: 2px 0; font-size: 12.5px; }
   #panel code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+  #panel a { color: var(--box-hot); }
   #panel .edgerow { cursor: pointer; }
   #panel .edgerow:hover { color: var(--box-hot); }
   #close { position: absolute; top: 10px; right: 12px; border: none; background: var(--chip);
@@ -179,7 +180,10 @@ function openSlice(id) {
     '<h4>' + esc(k) + '</h4><ul>' + files.map((f) => '<li><code>' + esc(f) + '</code></li>').join('') + '</ul>').join('');
   const contract = ['root', 'server'].filter((k) => s.contract[k]).map((k) =>
     '<h4>contract · ' + k + ' barrel</h4><ul>' + s.contract[k].map((n) => '<li><code>' + esc(n) + '</code></li>').join('') + '</ul>').join('');
-  panelBody.innerHTML = '<h3>' + esc(s.id) + '</h3><div class="sub">' + esc(s.layer) + ' layer · ' + s.files + ' files</div>'
+  const workbench = DATA.workbenchRoute
+    ? '<div class="sub"><a href="' + esc(DATA.workbenchRoute) + '?slice=' + encodeURIComponent(s.id) + '">open workbench →</a></div>'
+    : '';
+  panelBody.innerHTML = '<h3>' + esc(s.id) + '</h3><div class="sub">' + esc(s.layer) + ' layer · ' + s.files + ' files</div>' + workbench
     + (outt.length ? '<h4>imports (out)</h4><ul>' + outt.map(edgeRow).join('') + '</ul>' : '')
     + (inn.length ? '<h4>imported by (in)</h4><ul>' + inn.map(edgeRow).join('') + '</ul>' : '')
     + contract

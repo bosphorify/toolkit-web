@@ -1,0 +1,64 @@
+{
+  "$comment": "toolcase configuration — the ONE file this repo owns for all structural tooling. Layers: paths are srcDir-relative directory names, exact file names, or '*' (any remaining root file); rank 0 is the top of the stack; slices: 'subdir' (each subdirectory is a slice) or 'single' (the layer is one slice); peersAllowed marks a layer of segments (same-layer imports are lawful composition). sockets: upward-target path prefixes sanctioned as the transport socket. tiers: gate = CI-blocking, audit = advisory; promoting a check is a config edit, not a code change.",
+  "srcDir": "src",
+  "alias": "@/",
+  "extensions": [".ts", ".tsx"],
+  "exclude": ["\\.(test|spec|prop|mut)\\.[jt]sx?$", "\\.d\\.ts$", "\\.gen\\.[jt]sx?$"],
+  "segments": ["ui", "model", "lib", "api", "server", "config"],
+  "layers": {
+    "app": { "rank": 0, "paths": ["app", "router.tsx", "server.ts", "*"], "slices": "single" },
+    "pages": { "rank": 1, "paths": ["routes"], "slices": "single" },
+    "widgets": { "rank": 2, "paths": ["widgets"], "slices": "subdir" },
+    "features": { "rank": 3, "paths": ["features"], "slices": "subdir" },
+    "entities": { "rank": 4, "paths": ["entities"], "slices": "subdir" },
+    "shared": { "rank": 5, "paths": ["shared"], "slices": "subdir", "peersAllowed": true }
+  },
+  "sockets": ["app/api", "app/server"],
+  "xConvention": "server/@x",
+  "serverSegments": ["server"],
+  "debtLedger": "fsd-debt.json",
+  "viewGlob": "-view\\.[jt]sx$",
+  "viewImports": ["shared/ui"],
+  "viewPackages": ["react"],
+  "workbenchRoute": "/workbench",
+  "tiers": {
+    "gate": ["graph-debt", "server-isolation", "barrel-purity", "single-loader", "cycles", "secret-hygiene", "view-purity"],
+    "audit": ["env-discipline", "naming", "fake-live-pairing", "contract-snapshot", "bundle-isolation", "schema-drift"]
+  },
+  "checks": {
+    "serverIsolation": {
+      "exempt": ["server.ts", "routes", "plugins", "app"]
+    },
+    "singleLoader": [
+      {
+        "name": "db-driver",
+        "modules": ["{{DB_DRIVER_PACKAGE}}"],
+        "loaders": ["shared/server/db.ts"]
+      }
+    ],
+    "envDiscipline": {
+      "allow": ["shared/server/db.ts"]
+    },
+    "secretHygiene": {
+      "allow": []
+    },
+    "fakeLivePairing": {
+      "pairs": {}
+    },
+    "naming": {
+      "exempt": ["routes"],
+      "libReactExempt": []
+    },
+    "contractSnapshot": {
+      "file": "fsd-contracts.json"
+    },
+    "bundleIsolation": {
+      "clientDir": "{{CLIENT_DIST_DIR}}",
+      "markers": ["{{DB_DRIVER_PACKAGE}}", "{{AUTH_SECRET_ENV_VAR}}"]
+    },
+    "schemaDrift": {
+      "command": "{{SCHEMA_GENERATE_COMMAND}}",
+      "watch": ["{{MIGRATIONS_DIR}}"]
+    }
+  }
+}

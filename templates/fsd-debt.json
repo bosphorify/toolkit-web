@@ -1,0 +1,4 @@
+{
+  "$comment": "The known, transitional cross-slice debt. Every lateral (same-layer peer) or upward (against the layer stack) runtime edge in the source must be listed here as {\"from\", \"to\", \"reason\"}, or the graph-debt gate fails. Adding a line requires a documented reason; paying an edge down means deleting its line — the gate fails on stale entries too, so this list is always the EXACT set. Do NOT list `down` (lawful), `transport` (a declared socket), or `sanctioned` (@x cross-import) edges — only debt. Regenerate the map with the toolcase graph command.",
+  "allow": []
+}

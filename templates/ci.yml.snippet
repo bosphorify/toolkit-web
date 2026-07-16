@@ -1,0 +1,16 @@
+# toolcase CI snippet — paste these steps into your workflow's job.
+# Assumes the toolcase plugin is available at $TOOLCASE (e.g. a checkout of
+# the toolcase repo, or the plugin cache path). The gate tier is the single
+# structural CI entry; which checks it contains is fsd.config.json's `tiers`.
+#
+#      - name: structural gates (toolcase)
+#        run: node "$TOOLCASE/tools/run-checks.mjs" --gates
+#
+#      # optional, after your build step — proves server code stayed out of
+#      # the client bundle (skips gracefully when unconfigured):
+#      - name: bundle isolation (toolcase)
+#        run: node "$TOOLCASE/tools/checks/bundle-isolation.mjs" --strict
+#
+#      # optional, advisory tier — report-only, never blocks:
+#      - name: structural audits (toolcase)
+#        run: node "$TOOLCASE/tools/run-checks.mjs" --audits
