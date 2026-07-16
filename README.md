@@ -119,7 +119,9 @@ Run against the presser repo with `examples/presser.fsd.config.json`:
 1. **`features/run-agent/model/use-run.ts` exports no `use*` hook** — it is
    an external store (`startRun`/`subscribeRun`/`runState`) consumed via
    `useSyncExternalStore`. Under toolcase conventions it should be named
-   `run-store.ts`. (naming, audit)
+   `run-store.ts`. (naming, audit — as of presser's committed HEAD; a rename
+   to `run-store.ts` is already staged in presser's working tree, at which
+   point the audit passes.)
 2. **`entities/run-quota/server/run-quota-live.ts` has no fake sibling** —
    the fake path is inlined in the service rather than an adapter pair.
    (fake-live-pairing, audit)
