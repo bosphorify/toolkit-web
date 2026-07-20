@@ -34,12 +34,15 @@ audit→gate is a config edit, not a code change.
 
 ## Boundary: what this manifest deliberately excludes
 
-The quality ladder — **mutation audits, CRAP, DRY/clone detection** — is the
-six-pack pipeline's territory (the hardener's and cleaner's tools), governed by
-each repo's testing doctrine, not by this toolkit. Toolcase enforces what can
-be read deterministically from the source's *structure*; six-pack governs the
-*process* that produces and hardens the code. One skill per concern — this
-manifest never lists a rule another skill owns.
+The quality ladder — **mutation audits, CRAP, DRY/clone detection** — belongs
+to the **process tier** ([docs/PROCESS.md](PROCESS.md)): they are process
+audits, run when the computed review level (L2's full battery) says so, not
+manifest checks that run on every CI pass. This manifest enforces what can be
+read deterministically from the source's *structure*; the process feature
+governs how code is produced, reviewed, and hardened — including when the
+ladder runs. (The six-pack skill that once owned the ladder is retired; the
+process feature is its successor.) One owner per concern — this manifest
+never lists a rule the process tier owns.
 
 ## Conventions all checks share
 

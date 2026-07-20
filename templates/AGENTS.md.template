@@ -176,10 +176,25 @@ Each layer keeps only its irreplaceable job:
 7. **No deterministic run may touch a paid/external service.** A gated smoke
    skips unless its credentials are explicitly exported.
 
-## Specs and roles
+## The process
 
-Features are specified first: Gherkin in `features/*.feature` (deterministic,
-example-table parameters) + a QA procedure for what lives in the QA suite's
-domain. The six-pack roles (specifier inline; coder/cleaner/architect/
-hardener/QA as subagents — see the `six-pack` skill) apply in full only to
-trust-boundary work; the default is **two-pack**: coder → adversarial QA.
+Work moves spec → build → review → ship (the toolcase process feature —
+`docs/PROCESS.md` in the plugin; `/toolcase:spec`, `/toolcase:build`,
+`/toolcase:review`, `/toolcase:ship`):
+
+- **Spec-first is unconditional.** Every change starts from a spec —
+  Gherkin in `features/*.feature` (deterministic, example-table parameters)
+  plus a QA procedure for what lives in the QA suite's domain. The size of
+  the change decides how small the spec is, never whether one exists.
+- **The default weight is gates + two-pack**: implement with the structural
+  gates green as you go, then a targeted adversarial review (L1).
+- **The full battery (L2) is COMPUTED, never remembered**: `/toolcase:ship`
+  verifies a review receipt at the level `review-level.mjs` derives from the
+  diff — blast radius into `process.trustSlices`, a new debt-ledger line, a
+  contract-snapshot change, or a migrations-path change forces the full
+  multi-lens battery plus the quality ladder (mutation audit on rewritten
+  security modules, CRAP/DRY sweeps). Nobody has to recall that an area is
+  sensitive; the config declares it once.
+- **The flywheel rule is law**: every adversarial finding becomes a checks
+  row (the plugin's docs/CHECKS.md) or a documented decline in the review
+  receipt. Nothing is merely noticed.

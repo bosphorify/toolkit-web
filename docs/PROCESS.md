@@ -1,0 +1,108 @@
+# The Process
+
+How work moves through a toolcase repo: **spec → build → review at a
+COMPUTED level → ship**. The structural gates (docs/CHECKS.md) watch every
+step mechanically; this document owns the part machines cannot do — the
+spec conversation and the adversarial review — and makes the *when and how
+hard* of that review deterministic, so rigor is computed from the diff, never
+remembered by a person.
+
+```
+/toolcase:spec  →  /toolcase:build  →  /toolcase:review  →  /toolcase:ship
+ intent → spec      implement with       battery at the       verify receipt,
+ with the human     gates green as       computed level,      then merge
+                    you go               write the receipt    --no-ff
+```
+
+## The flow
+
+1. **Spec** (`/toolcase:spec`) — turn intent into a feature spec before any
+   implementation: deterministic acceptance scenarios, the contract's stable
+   strings, and an acceptance skeleton. Spec-first is unconditional — the
+   size of the change decides how *small* the spec is, never whether one
+   exists. The spec is written inline with the human and approved before
+   build.
+
+2. **Build** (`/toolcase:build`) — implement with the law in the prompt
+   (AGENTS.md) and the gates green continuously: run
+   `run-checks.mjs --gates` and the repo's inner-loop tests as you go, not as
+   a final cleanup. A red gate is fixed at the moment it turns red, when the
+   cause is one edit old.
+
+3. **Review** (`/toolcase:review`) — run the battery the diff requires. The
+   *level* is computed (below); the battery's content stays creative —
+   determinism picks when and how hard to look, never what the reviewer
+   finds. The review ends by writing a **receipt**.
+
+4. **Ship** (`/toolcase:ship`) — verify the receipt against the *current*
+   diff and merge `--no-ff`. No valid receipt, no merge — the command
+   refuses with the exact remedy instead of proceeding.
+
+## Review levels — deterministic from the diff
+
+Computed by `tools/process/review-level.mjs` from `git diff` vs the target
+ref plus `fsd.config.json`. Output: `{ level, reasons[], diffHash }`.
+
+| Level | Condition (mechanical) | Review required |
+| --- | --- | --- |
+| **L0** | Docs/comments only: every changed file is docs-like (`.md`, `.feature`, `docs/`…), or a runtime source file whose change vanishes when comments are stripped — which also guarantees no new graph edges (imports are code). | None. |
+| **L1** | Any runtime source change (or any non-doc change: tests, configs, scripts). | **Targeted adversarial review**: behavioral equivalence with the spec, stale references outside typecheck's reach (strings, paths, docs, env names), and what the gates can't see (logic inversions, boundary conditions, missed error paths). |
+| **L2** | Any of: the blast radius (reverse-edge dependents, the `--changed` logic) reaches a `process.trustSlices` entry; the debt ledger gained a line; the contract snapshot changed; a configured `process.migrationPaths` path changed. | **Full battery** (below). |
+
+Levels are strictly ordered; L2 conditions are independent of L1 (a
+migrations-only diff is L2 even with no runtime source touched). Trust
+slices are the repo's declared crown jewels — auth, quota, signing, payment —
+listed once in `fsd.config.json` (`process.trustSlices`) so "this area is
+sensitive" is config, not memory.
+
+## The L2 full battery
+
+- **Multi-lens adversarial review** — separate passes, each with one lens:
+  the attacker (forge the reference, race the check, leak the existence),
+  the maintainer (will the next person misuse this surface?), and the
+  spec-lawyer (does the code do exactly what the spec froze — no more).
+- **The quality ladder** — mutation audit on any security/money module that
+  was born or rewritten in this diff (keep the killer tests it produces);
+  CRAP and DRY sweeps over the changed set. The quality ladder **lives
+  here**: these are process audits run when the process says so, not
+  manifest checks — docs/CHECKS.md deliberately excludes them.
+
+## Receipts
+
+The review's output is a **receipt** — proof, bound to the diff by hash,
+that the required review happened:
+
+- `tools/process/review-level.mjs [gitref]` — computes `{ level, reasons[],
+  diffHash }`. `diffHash` is a stable sha256 of the per-file patches in
+  filename order, so the same tree vs the same ref always hashes the same.
+- `tools/process/receipt.mjs write --level … --verdict … [--finding "…"]…
+  [--decline "…"]… [gitref]` — records `{ diffHash, level, verdict,
+  findings[], declines[] }` to `process.receiptsDir` (default
+  `.toolcase/reviews/`).
+- `tools/process/receipt.mjs verify [gitref]` — recomputes the required
+  level and current hash, then requires: a receipt exists **for this exact
+  diff**, its level ≥ required, and its verdict is `pass`. A stale hash (the
+  tree changed after review) is invalid — exit nonzero with the reason. A
+  required level of L0 verifies with no receipt at all.
+
+Commit the receipts if you want the review trail in history; the verify step
+only needs them present at ship time.
+
+## The flywheel rule (law)
+
+**Every adversarial finding becomes a `docs/CHECKS.md` row or a documented
+decline in the review receipt.** A finding that a machine could have caught
+is a missing check — file it in the manifest (implemented or planned) so the
+class of bug dies, not the instance. A finding you choose not to act on is
+recorded in the receipt's `declines[]` with its one-line why. Nothing is
+allowed to be merely *noticed*.
+
+## Lineage
+
+This process descends from the six-pack/swarmforge pipeline (specifier →
+coder → cleaner → architect → hardener → QA), now retired. The machine gates
+absorbed the architect and cleaner stages (import law, purity, confinement,
+naming are checks now); the specifier move is `/toolcase:spec`; the hardener
+and QA stances live on inside the review battery. What survived is the
+doctrine: spec first, adversarial review of trust boundaries, and findings
+that become permanent checks.

@@ -31,12 +31,19 @@ config.
   defaults, a CI snippet, and slice scaffolds (feature/entity) that are
   correct by construction — including the store/view split (`*-view.tsx` pure
   views + thin wrappers + framework-free `*-store.ts`).
+- **The process feature** ([docs/PROCESS.md](docs/PROCESS.md)) — spec →
+  build → review at a **computed** level → ship. `tools/process/
+  review-level.mjs` derives L0/L1/L2 deterministically from the diff
+  (docs-only / runtime change / blast radius into `process.trustSlices`,
+  new debt line, contract or migrations change); `tools/process/receipt.mjs`
+  writes and verifies hash-bound review receipts, and `/toolcase:ship`
+  refuses to merge without a valid one. The L2 full battery carries the
+  quality ladder (mutation audit, CRAP/DRY). Successor to the retired
+  six-pack pipeline — the machine gates absorbed the architect/cleaner
+  stages.
 - **Commands** — `/toolcase:init`, `/toolcase:slice`, `/toolcase:graph`,
-  `/toolcase:check`, `/toolcase:changed`, `/toolcase:review`.
-
-The multi-agent pipeline (specifier → coder → cleaner → architect → hardener
-→ QA) is **not** duplicated here — it lives in the repo-agnostic `six-pack`
-skill; the AGENTS.md template references it.
+  `/toolcase:check`, `/toolcase:changed`, `/toolcase:spec`,
+  `/toolcase:build`, `/toolcase:review`, `/toolcase:ship`.
 
 ## Install
 
@@ -146,12 +153,15 @@ Run against the presser repo with `examples/presser.fsd.config.json`:
 
 ```
 .claude-plugin/plugin.json   the Claude Code plugin manifest
-commands/                    init, slice, graph, check, changed, review
+commands/                    init, slice, graph, check, changed,
+                             spec, build, review, ship
 tools/fsd-graph.mjs          graph + --check + --changed + --html
 tools/run-checks.mjs         tiered orchestrator (the CI entry)
 tools/checks/*.mjs           one rule each
+tools/process/               review-level (L0/L1/L2) + receipt (write/verify)
 tools/lib/                   shared core (config, graph build, HTML page)
 templates/                   AGENTS.md, philosophy, config, ledger, CI, slices
 docs/CHECKS.md               the check manifest (implemented + planned)
+docs/PROCESS.md              the process feature (spec/build/review/ship)
 examples/presser.fsd.config.json   the dogfood config
 ```

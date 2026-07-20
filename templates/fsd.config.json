@@ -21,6 +21,12 @@
   "viewImports": ["shared/ui"],
   "viewPackages": ["react"],
   "workbenchRoute": "/workbench",
+  "process": {
+    "$comment": "The process feature (docs/PROCESS.md). trustSlices: slice ids whose blast-radius reach forces an L2 full-battery review (auth, quota, signing, payment — the crown jewels, declared once). receiptsDir: where review receipts land. migrationPaths: repo-root-relative prefixes whose changes force L2.",
+    "trustSlices": [],
+    "receiptsDir": ".toolcase/reviews",
+    "migrationPaths": ["{{MIGRATIONS_DIR}}"]
+  },
   "tiers": {
     "gate": ["graph-debt", "server-isolation", "barrel-purity", "single-loader", "cycles", "secret-hygiene", "view-purity", "event-registry", "analytics-purity"],
     "audit": ["env-discipline", "naming", "fake-live-pairing", "contract-snapshot", "bundle-isolation", "schema-drift", "pii-guard"]
