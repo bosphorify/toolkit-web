@@ -22,8 +22,8 @@
   "viewPackages": ["react"],
   "workbenchRoute": "/workbench",
   "tiers": {
-    "gate": ["graph-debt", "server-isolation", "barrel-purity", "single-loader", "cycles", "secret-hygiene", "view-purity"],
-    "audit": ["env-discipline", "naming", "fake-live-pairing", "contract-snapshot", "bundle-isolation", "schema-drift"]
+    "gate": ["graph-debt", "server-isolation", "barrel-purity", "single-loader", "cycles", "secret-hygiene", "view-purity", "event-registry", "analytics-purity"],
+    "audit": ["env-discipline", "naming", "fake-live-pairing", "contract-snapshot", "bundle-isolation", "schema-drift", "pii-guard"]
   },
   "checks": {
     "serverIsolation": {
@@ -61,7 +61,7 @@
       "watch": ["{{MIGRATIONS_DIR}}"]
     },
     "analytics": {
-      "$comment": "Per-slice analytics convention (checks planned: event-registry, analytics-purity gates + pii-guard audit — add to tiers when their scripts land). emitter = the ONE shared pipe module; registryGlob = each slice's event registry; provider SDK confinement rides the existing single-loader check.",
+      "$comment": "Per-slice analytics convention (event-registry + analytics-purity gates, pii-guard audit). emitter = the shared pipe module — a string, or an array when the pipe has a server-side mouth too (e.g. [\"shared/lib/analytics\", \"shared/server/analytics\"]); registryGlob = each slice's event registry; provider SDK confinement rides the existing single-loader check.",
       "emitter": "shared/lib/analytics",
       "registryGlob": "lib/analytics\\.[jt]s$",
       "piiDenylist": ["email", "name", "phone", "address", "ip", "password", "token", "prompt", "content", "text", "body"]

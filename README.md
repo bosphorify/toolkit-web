@@ -100,11 +100,14 @@ Run against the presser repo with `examples/presser.fsd.config.json`:
   (count 3 vs 2) — toolcase does not treat stylesheets as module dependency
   edges; the stylesheet's single-entry law is covered by a `single-loader`
   rule instead.
-- **All 8 gates pass**: graph-debt, server-isolation, barrel-purity,
+- **All 10 gates pass**: graph-debt, server-isolation, barrel-purity,
   single-loader (6 confinement rules: DB driver, cookie IO, CSP policy,
   stylesheet entry, frame-side modules, forbidden render-harness), cycles,
-  secret-hygiene (332 tracked files), env-discipline (13 declared env seams),
-  view-purity (vacuous — presser predates the store/view split).
+  secret-hygiene (332 tracked files), env-discipline (14 declared env seams),
+  view-purity (3 pure views since presser's store/view split),
+  event-registry + analytics-purity (presser's boxed-telemetry
+  instrumentation: 6 events across 3 registries, emit sites on contract;
+  pii-guard audits the declared payload fields clean).
 - **contract-snapshot** round-trips (`--update` then verify, 15 slice
   surfaces); presser does not commit a snapshot yet.
 - **bundle-isolation** scans presser's `dist/client` clean of 5 server-only
@@ -112,7 +115,11 @@ Run against the presser repo with `examples/presser.fsd.config.json`:
   `drizzle-kit generate` would write into the repo; wire it in presser's own
   CI instead).
 - Negative verification: a deliberately-violating fixture repo trips **all
-  12 implemented checks** (and the debt gate) with the expected findings.
+  15 implemented checks** (and the debt gate) with the expected findings —
+  for the analytics trio: string-literal emits, non-registry constants,
+  namespace mismatches, cross-slice name collisions, emitter/hook imports in
+  a pure view, and PII-shaped payload fields (with `*_length`-style metric
+  fields correctly passing).
 
 ### Findings in presser (real, not check weaknesses)
 
@@ -121,7 +128,8 @@ Run against the presser repo with `examples/presser.fsd.config.json`:
    `useSyncExternalStore`. Under toolcase conventions it should be named
    `run-store.ts`. (naming, audit — as of presser's committed HEAD; a rename
    to `run-store.ts` is already staged in presser's working tree, at which
-   point the audit passes.)
+   point the audit passes. Resolved: presser's store-view-split merge renamed
+   it; the audit now passes.)
 2. **`entities/run-quota/server/run-quota-live.ts` has no fake sibling** —
    the fake path is inlined in the service rather than an adapter pair.
    (fake-live-pairing, audit)
@@ -130,7 +138,7 @@ Run against the presser repo with `examples/presser.fsd.config.json`:
    app code — enforced by presser's own architecture test and toolcase's
    `single-loader[render-harness]` forbidden rule), but it sits in the wrong
    segment for what it is; exempted via config with this note. (naming)
-4. **Env reads spread across 13 modules** — legitimate seams, but not
+4. **Env reads spread across 14 modules** — legitimate seams, but not
    centralized; the env-discipline allow-list now makes that surface explicit
    and gate-able. (env-discipline, passes as declared)
 

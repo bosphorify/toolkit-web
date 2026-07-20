@@ -2,41 +2,135 @@
   "$comment": "Dogfood config: describes the presser repo's shape for toolcase. Used with --root <path-to-presser>. Parity target: 17 slices, 5 transport edges, 2 sanctioned @x edges, 0 lateral/up debt — identical to presser's own tools/fsd-graph.mjs.",
   "srcDir": "src",
   "alias": "@/",
-  "extensions": [".ts", ".tsx"],
-  "exclude": ["\\.(test|prop|mut)\\.(ts|tsx)$", "\\.d\\.ts$", "routeTree\\.gen\\.ts$"],
-  "segments": ["ui", "model", "lib", "api", "server", "config"],
+  "extensions": [
+    ".ts",
+    ".tsx"
+  ],
+  "exclude": [
+    "\\.(test|prop|mut)\\.(ts|tsx)$",
+    "\\.d\\.ts$",
+    "routeTree\\.gen\\.ts$"
+  ],
+  "segments": [
+    "ui",
+    "model",
+    "lib",
+    "api",
+    "server",
+    "config"
+  ],
   "layers": {
-    "app": { "rank": 0, "paths": ["app", "plugins", "router.tsx", "server.ts", "*"], "slices": "single" },
-    "pages": { "rank": 1, "paths": ["routes"], "slices": "single" },
-    "widgets": { "rank": 2, "paths": ["widgets"], "slices": "subdir" },
-    "features": { "rank": 3, "paths": ["features"], "slices": "subdir" },
-    "entities": { "rank": 4, "paths": ["entities"], "slices": "subdir" },
-    "shared": { "rank": 5, "paths": ["shared"], "slices": "subdir", "peersAllowed": true }
+    "app": {
+      "rank": 0,
+      "paths": [
+        "app",
+        "plugins",
+        "router.tsx",
+        "server.ts",
+        "*"
+      ],
+      "slices": "single"
+    },
+    "pages": {
+      "rank": 1,
+      "paths": [
+        "routes"
+      ],
+      "slices": "single"
+    },
+    "widgets": {
+      "rank": 2,
+      "paths": [
+        "widgets"
+      ],
+      "slices": "subdir"
+    },
+    "features": {
+      "rank": 3,
+      "paths": [
+        "features"
+      ],
+      "slices": "subdir"
+    },
+    "entities": {
+      "rank": 4,
+      "paths": [
+        "entities"
+      ],
+      "slices": "subdir"
+    },
+    "shared": {
+      "rank": 5,
+      "paths": [
+        "shared"
+      ],
+      "slices": "subdir",
+      "peersAllowed": true
+    }
   },
-  "sockets": ["app/api", "app/server"],
+  "sockets": [
+    "app/api",
+    "app/server"
+  ],
   "xConvention": "server/@x",
-  "serverSegments": ["server"],
+  "serverSegments": [
+    "server"
+  ],
   "debtLedger": "tools/fsd-debt.json",
   "viewGlob": "-view\\.[jt]sx$",
-  "viewImports": ["shared/ui"],
-  "viewPackages": ["react"],
+  "viewImports": [
+    "shared/ui"
+  ],
+  "viewPackages": [
+    "react"
+  ],
   "tiers": {
-    "gate": ["graph-debt", "server-isolation", "barrel-purity", "single-loader", "cycles", "secret-hygiene", "env-discipline", "view-purity"],
-    "audit": ["naming", "fake-live-pairing", "contract-snapshot", "bundle-isolation", "schema-drift"]
+    "gate": [
+      "graph-debt",
+      "server-isolation",
+      "barrel-purity",
+      "single-loader",
+      "cycles",
+      "secret-hygiene",
+      "env-discipline",
+      "view-purity",
+      "event-registry",
+      "analytics-purity"
+    ],
+    "audit": [
+      "naming",
+      "fake-live-pairing",
+      "contract-snapshot",
+      "bundle-isolation",
+      "schema-drift",
+      "pii-guard"
+    ]
   },
   "checks": {
     "serverIsolation": {
-      "exempt": ["server.ts", "routes", "plugins", "app"]
+      "exempt": [
+        "server.ts",
+        "routes",
+        "plugins",
+        "app"
+      ]
     },
     "singleLoader": [
       {
         "name": "db-driver",
-        "modules": ["@neondatabase", "drizzle-orm/neon-serverless"],
-        "loaders": ["shared/server/db.ts"]
+        "modules": [
+          "@neondatabase",
+          "drizzle-orm/neon-serverless"
+        ],
+        "loaders": [
+          "shared/server/db.ts"
+        ]
       },
       {
         "name": "cookie-io",
-        "modules": ["@tanstack/react-start/server"],
+        "modules": [
+          "@tanstack/react-start/server"
+        ],
         "loaders": [
           "entities/session/server/auth-live.ts",
           "shared/server/auth/fake-adapter.ts",
@@ -45,17 +139,28 @@
       },
       {
         "name": "csp-policy",
-        "targets": ["shared/server/csp.ts"],
-        "loaders": ["routes/runner-frame.ts", "shared/server/csp-header.ts"]
+        "targets": [
+          "shared/server/csp.ts"
+        ],
+        "loaders": [
+          "routes/runner-frame.ts",
+          "shared/server/csp-header.ts"
+        ]
       },
       {
         "name": "stylesheet-entry",
-        "targets": ["styles.css"],
-        "loaders": ["routes/__root.tsx"]
+        "targets": [
+          "styles.css"
+        ],
+        "loaders": [
+          "routes/__root.tsx"
+        ]
       },
       {
         "name": "frame-side",
-        "modules": ["virtual:frame-vendor"],
+        "modules": [
+          "virtual:frame-vendor"
+        ],
         "targets": [
           "shared/server/frame-html.ts",
           "shared/server/frame-vendor.ts",
@@ -70,7 +175,9 @@
       },
       {
         "name": "render-harness",
-        "targets": ["shared/lib/runner/render-harness.ts"],
+        "targets": [
+          "shared/lib/runner/render-harness.ts"
+        ],
         "loaders": []
       }
     ],
@@ -88,7 +195,8 @@
         "features/run-agent/server/agent-sign.ts",
         "features/run-agent/server/run-agent.router.ts",
         "features/sign-in/server/sign-in.router.ts",
-        "routes/runner-frame.ts"
+        "routes/runner-frame.ts",
+        "shared/server/analytics/analytics.router.ts"
       ]
     },
     "secretHygiene": {
@@ -100,15 +208,49 @@
       }
     },
     "naming": {
-      "exempt": ["routes"],
-      "libReactExempt": ["shared/lib/runner/render-harness.ts"]
+      "exempt": [
+        "routes"
+      ],
+      "libReactExempt": [
+        "shared/lib/runner/render-harness.ts"
+      ]
     },
     "contractSnapshot": {
       "file": "fsd-contracts.json"
     },
     "bundleIsolation": {
       "clientDir": "dist/client",
-      "markers": ["@neondatabase", "drizzle-orm/neon-serverless", "BETTER_AUTH_SECRET", "UPSTASH_BOX_API_KEY", "RESEND_API_KEY"]
+      "markers": [
+        "@neondatabase",
+        "drizzle-orm/neon-serverless",
+        "BETTER_AUTH_SECRET",
+        "UPSTASH_BOX_API_KEY",
+        "RESEND_API_KEY"
+      ]
+    },
+    "analytics": {
+      "$comment": "Boxed telemetry (presser AGENTS.md): the pipe has two mouths — the client emitter under shared/lib/analytics (track) and the server emitter under shared/server/analytics (emitServerEvent) — so the emitter slot lists both prefixes.",
+      "emitter": [
+        "shared/lib/analytics",
+        "shared/server/analytics"
+      ],
+      "registryGlob": "lib/analytics\\.[jt]s$",
+      "piiDenylist": [
+        "email",
+        "name",
+        "phone",
+        "address",
+        "ip",
+        "password",
+        "token",
+        "prompt",
+        "content",
+        "text",
+        "body",
+        "handle",
+        "slug"
+      ]
     }
-  }
+  },
+  "workbenchRoute": "http://localhost:5173/workbench"
 }

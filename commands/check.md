@@ -23,6 +23,11 @@ Run the structural checks and act on the results.
    - `cycles`: extract the shared part downward or invert the weaker edge.
    - `secret-hygiene`: treat any hit as burned — tell the user to rotate the
      credential; then purge it and ignore `.env`.
+   - `event-registry`: declare the event in its slice's `lib/analytics.ts`
+     registry (namespaced `<slice>.<event>`, unique repo-wide) and emit only
+     the imported constant — never a string literal.
+   - `analytics-purity`: move the `track()` call to the wrapper callback or
+     the service; the view just invokes the callback prop.
 
 3. For each **audit finding**, report it with a one-line proposed fix; apply
    only the trivial ones (a rename, a missing fake stub) unless asked.
