@@ -20,7 +20,9 @@ Steps:
    exist, where do routes live, is there a composition-root client (the
    transport socket), which package is the DB driver, where is the client
    build output, what generates migrations. If the repo is not FSD-shaped
-   yet, say so and propose the layer mapping instead of guessing.
+   yet, say so and route to `/toolcase:adopt` — the brownfield path that
+   moves the repo both logically and structurally into the FSD layout.
+   Never present a layer mapping over the legacy tree as the end state.
 
 2. **Fill the brand slots.** From the survey and $ARGUMENTS, determine:
    `{{PROJECT}}` (repo name), `{{ORM}}` (e.g. Drizzle, Prisma), `{{PG_HOST}}`

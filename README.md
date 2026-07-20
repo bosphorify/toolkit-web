@@ -76,15 +76,19 @@ repo.
 ## Adopting in a brownfield repo — `/toolcase:adopt`
 
 For an existing repo, adoption is phased (observe → ratchet → conventions →
-process), each phase behavior-preserving with the repo's referee green
-between. The split is explicit: **the Phase-0 scan may run unprompted** —
-detecting a compatible-but-unadopted repo and producing a READ-ONLY adoption
-report (repo shape, layer mapping guess, referee grade) is legitimate — but
+migrate → process), each phase behavior-preserving with the repo's referee
+green between. The end state is the repo moved **both logically and
+structurally** into the canonical FSD layout — the AS-IS mapping is
+scaffolding for a safe migration, not the destination. The split is
+explicit: **the Phase-0 scan may run unprompted** — detecting a
+compatible-but-unadopted repo and producing a READ-ONLY adoption report
+(repo shape, layer mapping guess, referee grade) is legitimate — but
 **every action is consent-gated**: the report is the consent artifact, and
 refactoring never begins on inference. Phase 2's ratchet seeds the debt
 ledger and allow-lists from reality (reason: `"pre-adoption"`), so gates go
-green immediately and NO new drift lands from day one, while paydown stays
-incremental.
+green immediately and NO new drift lands from day one; Phase 4 then pays
+that ledger down to zero by physically relocating code into the canonical
+directories, slice by slice, referee green after every move.
 
 ## The three tiers
 
