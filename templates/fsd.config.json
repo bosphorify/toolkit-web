@@ -59,6 +59,12 @@
     "schemaDrift": {
       "command": "{{SCHEMA_GENERATE_COMMAND}}",
       "watch": ["{{MIGRATIONS_DIR}}"]
+    },
+    "analytics": {
+      "$comment": "Per-slice analytics convention (checks planned: event-registry, analytics-purity gates + pii-guard audit — add to tiers when their scripts land). emitter = the ONE shared pipe module; registryGlob = each slice's event registry; provider SDK confinement rides the existing single-loader check.",
+      "emitter": "shared/lib/analytics",
+      "registryGlob": "lib/analytics\\.[jt]s$",
+      "piiDenylist": ["email", "name", "phone", "address", "ip", "password", "token", "prompt", "content", "text", "body"]
     }
   }
 }

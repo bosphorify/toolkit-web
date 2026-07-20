@@ -94,6 +94,31 @@ segment separates:
 
 `/toolcase:slice` generates this split by construction.
 
+**Per-slice analytics (boxed telemetry).** Usage events are a slice concern
+with a standard, checkable shape — the stable-error-strings doctrine applied to
+telemetry:
+
+- `lib/analytics.ts` — the slice's **event registry**: typed constants,
+  namespaced by slice (`<slice>.<event>`), declared once. Pure and isomorphic —
+  the wrapper emits client-side, the service emits server-side, one vocabulary.
+  No ad-hoc string literals at call sites, ever (`event-registry` check).
+- Emission happens in the **wrapper** (on callbacks it owns) or the service —
+  **never in a `*-view.tsx`** (a tracking call is a side effect; it breaks the
+  props seam — `analytics-purity` check).
+- The **pipe is shared, the vocabulary is per-slice**: `shared` owns batching,
+  consent (gated once, centrally — events drop until consent), and transport.
+  Transport is **first-party**: events go to this app's own endpoint and the
+  server relays to the provider, so no third-party script enters the client
+  bundle or the CSP. The provider SDK ({{ANALYTICS_PROVIDER}}) lives only in a
+  server-side live adapter (`single-loader` confines it; `fake-live-pairing`
+  covers the pair).
+- `ANALYTICS_MODE=fake|live`, fake by default: the fake adapter is an
+  in-memory event log the deterministic e2e suite can assert on — telemetry
+  gets specs ("publishing records `document.published`"), no provider needed.
+- Payloads carry **no PII and no user content** (for content apps: lengths and
+  counts, never the text itself) — `pii-guard` audits field names against the
+  configured denylist.
+
 ## Server isolation (machine-enforced)
 
 Nothing outside a `server/` segment may runtime-import from one — enforced by
