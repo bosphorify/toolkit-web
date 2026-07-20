@@ -41,9 +41,9 @@ config.
   quality ladder (mutation audit, CRAP/DRY). Successor to the retired
   six-pack pipeline — the machine gates absorbed the architect/cleaner
   stages.
-- **Commands** — `/toolcase:init`, `/toolcase:slice`, `/toolcase:graph`,
-  `/toolcase:check`, `/toolcase:changed`, `/toolcase:spec`,
-  `/toolcase:build`, `/toolcase:review`, `/toolcase:ship`.
+- **Commands** — `/toolcase:init`, `/toolcase:adopt`, `/toolcase:slice`,
+  `/toolcase:graph`, `/toolcase:check`, `/toolcase:changed`,
+  `/toolcase:spec`, `/toolcase:build`, `/toolcase:review`, `/toolcase:ship`.
 
 ## Install
 
@@ -73,6 +73,19 @@ node /path/to/toolcase/tools/fsd-graph.mjs --config fsd.config.json --summary
 Everything else stays in the plugin. Upgrading toolcase never touches your
 repo.
 
+## Adopting in a brownfield repo — `/toolcase:adopt`
+
+For an existing repo, adoption is phased (observe → ratchet → conventions →
+process), each phase behavior-preserving with the repo's referee green
+between. The split is explicit: **the Phase-0 scan may run unprompted** —
+detecting a compatible-but-unadopted repo and producing a READ-ONLY adoption
+report (repo shape, layer mapping guess, referee grade) is legitimate — but
+**every action is consent-gated**: the report is the consent artifact, and
+refactoring never begins on inference. Phase 2's ratchet seeds the debt
+ledger and allow-lists from reality (reason: `"pre-adoption"`), so gates go
+green immediately and NO new drift lands from day one, while paydown stays
+incremental.
+
 ## The three tiers
 
 Declared in `fsd.config.json` → `tiers`; **promoting audit→gate is a config
@@ -81,7 +94,7 @@ edit, not a code change**.
 | Tier | Behavior | Default members |
 | --- | --- | --- |
 | gate | CI-blocking (`--gates`, nonzero exit) | graph-debt, server-isolation, barrel-purity, single-loader, cycles, secret-hygiene, view-purity |
-| audit | Advisory report (`--audits`, always exit 0) | env-discipline, naming, fake-live-pairing, contract-snapshot, bundle-isolation, schema-drift |
+| audit | Advisory report (`--audits`, always exit 0) | env-discipline, naming, fake-live-pairing, contract-snapshot, bundle-isolation, schema-drift, root-hygiene |
 | view | A lens, never an exit code | the graph (`--summary`/`--html`/`--changed`), the planned workbench |
 
 ## Design rules

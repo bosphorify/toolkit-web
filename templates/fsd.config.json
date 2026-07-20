@@ -29,7 +29,7 @@
   },
   "tiers": {
     "gate": ["graph-debt", "server-isolation", "barrel-purity", "single-loader", "cycles", "secret-hygiene", "view-purity", "event-registry", "analytics-purity"],
-    "audit": ["env-discipline", "naming", "fake-live-pairing", "contract-snapshot", "bundle-isolation", "schema-drift", "pii-guard"]
+    "audit": ["env-discipline", "naming", "fake-live-pairing", "contract-snapshot", "bundle-isolation", "schema-drift", "pii-guard", "root-hygiene"]
   },
   "checks": {
     "serverIsolation": {
@@ -47,6 +47,12 @@
     },
     "secretHygiene": {
       "allow": []
+    },
+    "rootHygiene": {
+      "$comment": "Exact ledger of the repo-root surface: every non-dot, non-git-ignored root entry must be listed, and stale entries fail too. Seeded from reality at adoption.",
+      "ignoreDotfiles": true,
+      "ignoreGitIgnored": true,
+      "allow": ["AGENTS.md", "README.md", "package.json", "package-lock.json", "tsconfig.json", "fsd.config.json", "fsd-debt.json", "docs", "src"]
     },
     "fakeLivePairing": {
       "pairs": {}
