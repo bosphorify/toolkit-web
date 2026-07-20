@@ -27,10 +27,16 @@ audit→gate is a config edit, not a code change.
 | schema-drift | `tools/checks/schema-drift.mjs` | audit | The configured generator command (brand slot: `drizzle-kit generate`, `prisma migrate diff`, …) produced changes under the watched migration dirs — schema code drifted past committed migrations. Skips when unconfigured. | Review and commit the generated migration, or revert the schema change. |
 | workbench | — (template, lives in the consuming app) | view — **planned** | Not a pass/fail: a dev-only route (`workbenchRoute`, default `/workbench`) rendering every slice's `*-view.tsx` in a grid of its states, driven by each view's exported states fixture (pending, each stable error, settled). Per-slice visual review with stub values; lives inside the consuming app so shared infra (e.g. an iframe runner route) is available. The graph HTML's slice panels already link to it. Stub vocabulary comes from the stable-error-strings contract — fixtures reference exported constants, never retyped literals. | n/a (a lens, not a gate) |
 | visual-regression | — | audit — **planned** | A screenshot of a view×state fixture (the workbench grid cells) differs from the committed baseline — an unreviewed visual change. Fixture states come from the same exported constants as the workbench (never retyped literals). | Review the diff; re-baseline if intended. Bring-your-own runner (Playwright screenshots + pixel diff) until the toolcase script lands. |
-| mutation audit | — | audit — **bring-your-own** | A security/money module (signing, validation, quota, redaction) has surviving mutants — its tests don't actually pin the behavior. Per-module audit when such a module is born or rewritten, never a repo-score gate. | Run Stryker (JS/TS) on the module; keep the killer tests; document inherent survivors. |
-| CRAP | — | audit — **bring-your-own** | A file is both complex and poorly covered (CRAP = comp² × (1−cov)³ + comp). presser's dependency-free `tools/crap.mjs` (source-scan complexity × node:test coverage) is the reference implementation to port. | Cover it or split it. |
-| DRY | — | audit — **bring-your-own** | Duplicated blocks above threshold (`jscpd` or equivalent). | Extract to the lowest layer with a second real consumer — not before. |
 | dead-exports | — | audit — **planned** | A barrel export no consumer imports — public surface wider than reality (API to maintain, contract-snapshot noise). The graph already collects import names per edge; the diff against barrel exports is the planned implementation. | Delete the export (and its snapshot line). |
+
+## Boundary: what this manifest deliberately excludes
+
+The quality ladder — **mutation audits, CRAP, DRY/clone detection** — is the
+six-pack pipeline's territory (the hardener's and cleaner's tools), governed by
+each repo's testing doctrine, not by this toolkit. Toolcase enforces what can
+be read deterministically from the source's *structure*; six-pack governs the
+*process* that produces and hardens the code. One skill per concern — this
+manifest never lists a rule another skill owns.
 
 ## Conventions all checks share
 
