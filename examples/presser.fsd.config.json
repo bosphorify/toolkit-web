@@ -1,5 +1,5 @@
 {
-  "$comment": "Dogfood config: describes the presser repo's shape for toolcase. Used with --root <path-to-presser>. Parity target: 17 slices, 5 transport edges, 2 sanctioned @x edges, 0 lateral/up debt — identical to presser's own tools/fsd-graph.mjs.",
+  "$comment": "Dogfood config: describes the presser repo's shape for toolcase. Used with --root <path-to-presser>. Parity target: 17 slices, 5 transport edges, 2 sanctioned @x edges, 0 lateral/up debt \u2014 identical to presser's own tools/fsd-graph.mjs.",
   "srcDir": "src",
   "alias": "@/",
   "extensions": [
@@ -103,7 +103,8 @@
       "contract-snapshot",
       "bundle-isolation",
       "schema-drift",
-      "pii-guard"
+      "pii-guard",
+      "root-hygiene"
     ]
   },
   "checks": {
@@ -229,7 +230,7 @@
       ]
     },
     "analytics": {
-      "$comment": "Boxed telemetry (presser AGENTS.md): the pipe has two mouths — the client emitter under shared/lib/analytics (track) and the server emitter under shared/server/analytics (emitServerEvent) — so the emitter slot lists both prefixes.",
+      "$comment": "Boxed telemetry (presser AGENTS.md): the pipe has two mouths \u2014 the client emitter under shared/lib/analytics (track) and the server emitter under shared/server/analytics (emitServerEvent) \u2014 so the emitter slot lists both prefixes.",
       "emitter": [
         "shared/lib/analytics",
         "shared/server/analytics"
@@ -249,6 +250,31 @@
         "body",
         "handle",
         "slug"
+      ]
+    },
+    "rootHygiene": {
+      "$comment": "Presser's post-ablution root inventory (2026-07-20): exact ledger of the curated root surface; dotfiles and git-ignored entries (dist, node_modules, reports, tmp) excluded by default.",
+      "allow": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "Dockerfile",
+        "acceptance",
+        "biome.json",
+        "components.json",
+        "docs",
+        "drizzle",
+        "drizzle.config.ts",
+        "features",
+        "fly.toml",
+        "package-lock.json",
+        "package.json",
+        "qa",
+        "server.mjs",
+        "src",
+        "stryker.config.json",
+        "tools",
+        "tsconfig.json",
+        "vite.config.ts"
       ]
     }
   },
