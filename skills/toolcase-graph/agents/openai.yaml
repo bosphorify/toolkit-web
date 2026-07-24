@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolcase Graph"
+  short_description: "Generate and explain the FSD dependency map"
+  default_prompt: "Use $toolcase-graph to map this repository’s FSD dependencies."

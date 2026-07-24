@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolcase Review"
+  short_description: "Run computed-level review and write a receipt"
+  default_prompt: "Use $toolcase-review to review the current diff at its required level."

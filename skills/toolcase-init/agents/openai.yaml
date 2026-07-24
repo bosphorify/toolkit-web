@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolcase Init"
+  short_description: "Adopt Toolcase in an FSD repository"
+  default_prompt: "Use $toolcase-init to configure Toolcase for this repository."

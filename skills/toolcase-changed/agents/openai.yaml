@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolcase Changed"
+  short_description: "Compute diff blast radius and test scope"
+  default_prompt: "Use $toolcase-changed to assess the current diff’s blast radius."

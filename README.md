@@ -1,9 +1,9 @@
 # toolcase
 
 A reusable, brand-agnostic engineering toolkit for **Feature-Sliced Design
-(FSD) TypeScript apps**, packaged as a Claude Code plugin. Extracted from a
-production system (presser) where every piece earned its keep; nothing here
-is speculative.
+(FSD) TypeScript apps**, packaged for both Codex and Claude Code. Extracted
+from a production system (presser) where every piece earned its keep; nothing
+here is speculative.
 
 It works for TS / TanStack Start / shadcn / SSR / FSD projects **regardless
 of ORM (Drizzle/Prisma), Postgres host (Neon/Supabase), runtime
@@ -41,27 +41,88 @@ config.
   quality ladder (mutation audit, CRAP/DRY). Successor to the retired
   six-pack pipeline — the machine gates absorbed the architect/cleaner
   stages.
-- **Commands** — `/toolcase:init`, `/toolcase:adopt`, `/toolcase:slice`,
-  `/toolcase:graph`, `/toolcase:check`, `/toolcase:changed`,
-  `/toolcase:spec`, `/toolcase:build`, `/toolcase:review`, `/toolcase:ship`.
+- **Workflows** — Codex skills `$toolcase-init`, `$toolcase-adopt`,
+  `$toolcase-slice`, `$toolcase-graph`, `$toolcase-check`,
+  `$toolcase-changed`, `$toolcase-spec`, `$toolcase-build`,
+  `$toolcase-review`, `$toolcase-ship`; the same workflows remain available
+  as Claude Code commands under `/toolcase:*`.
 
 ## Install
+
+### Codex
+
+Codex installs plugins from a marketplace. Clone this repository at the
+personal marketplace's conventional plugin path:
+
+```sh
+git clone https://github.com/bosphorify/toolkit-web.git ~/plugins/toolcase
+```
+
+Then create the default personal marketplace file at
+`~/.agents/plugins/marketplace.json` if it does not already exist:
+
+```json
+{
+  "name": "personal",
+  "interface": {
+    "displayName": "Personal"
+  },
+  "plugins": [
+    {
+      "name": "toolcase",
+      "source": {
+        "source": "local",
+        "path": "./plugins/toolcase"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Engineering"
+    }
+  ]
+}
+```
+
+If the file already exists, preserve it and append only the `toolcase` entry
+to its `plugins` array. Install the plugin and start a new Codex task so the
+skills are loaded:
+
+```sh
+codex plugin add toolcase@personal
+```
+
+Invoke a workflow explicitly (for example, “Use `$toolcase-graph` to map this
+repository”) or describe the matching task naturally. Codex may select the
+skill from its description.
+
+The platform-neutral files under `workflows/` are canonical. Codex skills read
+them through `skills/toolcase-runtime.md`; Claude Code's `/toolcase:*` command
+files are thin wrappers over the same workflows. The plugin has no Claude
+hook, MCP server, or tool-call dependency to replace.
+
+### Claude Code
 
 ```jsonc
 // ~/.claude/settings.json → plugins, or a marketplace entry
 { "plugins": { "toolcase": { "source": "/path/to/toolcase" } } }
 ```
 
-Or clone and use the tools directly — they are plain Node scripts with zero
-dependencies:
+### Direct tools and dependencies
+
+The bundled tools are plain ESM Node scripts with no npm dependencies. They
+require Node.js and, for diff/tracked-file workflows, Git. A configured
+`schema-drift` check may additionally run the project-owned command declared
+in `fsd.config.json` (for example, an ORM migration generator).
 
 ```sh
 node /path/to/toolcase/tools/fsd-graph.mjs --config fsd.config.json --summary
 ```
 
-## Adopting in a repo — `/toolcase:init`
+## Adopting in a repo — `$toolcase-init` / `/toolcase:init`
 
-`/toolcase:init` surveys the repo, fills the brand slots, and writes the
+`$toolcase-init` (Codex) or `/toolcase:init` (Claude Code) surveys the repo,
+fills the brand slots, and writes the
 **entire per-project footprint**:
 
 1. `fsd.config.json` — the ONE file the repo owns for all structural tooling
@@ -73,7 +134,7 @@ node /path/to/toolcase/tools/fsd-graph.mjs --config fsd.config.json --summary
 Everything else stays in the plugin. Upgrading toolcase never touches your
 repo.
 
-## Adopting in a brownfield repo — `/toolcase:adopt`
+## Adopting in a brownfield repo — `$toolcase-adopt` / `/toolcase:adopt`
 
 For an existing repo, adoption is phased (observe → ratchet → conventions →
 migrate → process), each phase behavior-preserving with the repo's referee
@@ -106,8 +167,9 @@ edit, not a code change**.
 1. **Brand-agnostic core.** No source dir, alias, layer name, socket path,
    or @x path is hardcoded — everything comes from `fsd.config.json`.
 2. **One enforcement per rule.** Each check owns its rule exclusively.
-3. **Generation beats checking.** `/toolcase:init` and `/toolcase:slice`
-   produce structure the gates already accept.
+3. **Generation beats checking.** `$toolcase-init` / `/toolcase:init` and
+   `$toolcase-slice` / `/toolcase:slice` produce structure the gates already
+   accept.
 4. **Exact ledgers.** The debt ledger and the env allow-list fail on *stale*
    entries too — they never overstate reality.
 5. **Minimal footprint.** Five files in your repo; the toolkit stays here.
@@ -169,9 +231,11 @@ Run against the presser repo with `examples/presser.fsd.config.json`:
 ## Layout
 
 ```
+.codex-plugin/plugin.json    the Codex plugin manifest
+skills/                      Codex workflow skills + runtime guidance
 .claude-plugin/plugin.json   the Claude Code plugin manifest
-commands/                    init, slice, graph, check, changed,
-                             spec, build, review, ship
+commands/                    thin Claude Code command wrappers
+workflows/                   platform-neutral canonical workflows
 tools/fsd-graph.mjs          graph + --check + --changed + --html
 tools/run-checks.mjs         tiered orchestrator (the CI entry)
 tools/checks/*.mjs           one rule each
@@ -180,5 +244,6 @@ tools/lib/                   shared core (config, graph build, HTML page)
 templates/                   AGENTS.md, philosophy, config, ledger, CI, slices
 docs/CHECKS.md               the check manifest (implemented + planned)
 docs/PROCESS.md              the process feature (spec/build/review/ship)
+docs/DESIGN-REVIEW.md        verified-vs-stated design review and gaps
 examples/presser.fsd.config.json   the dogfood config
 ```

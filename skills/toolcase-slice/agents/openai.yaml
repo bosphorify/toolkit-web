@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolcase Slice"
+  short_description: "Scaffold a gate-compliant FSD slice"
+  default_prompt: "Use $toolcase-slice to scaffold a new feature slice."

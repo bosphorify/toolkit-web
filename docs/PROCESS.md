@@ -7,34 +7,37 @@ spec conversation and the adversarial review — and makes the *when and how
 hard* of that review deterministic, so rigor is computed from the diff, never
 remembered by a person.
 
-```
-/toolcase:spec  →  /toolcase:build  →  /toolcase:review  →  /toolcase:ship
+```text
+$toolcase-spec  →  $toolcase-build  →  $toolcase-review  →  $toolcase-ship
  intent → spec      implement with       battery at the       verify receipt,
  with the human     gates green as       computed level,      then merge
                     you go               write the receipt    --no-ff
 ```
 
+The Codex names above correspond to Claude Code's `/toolcase:spec`,
+`/toolcase:build`, `/toolcase:review`, and `/toolcase:ship` commands.
+
 ## The flow
 
-1. **Spec** (`/toolcase:spec`) — turn intent into a feature spec before any
+1. **Spec** (`$toolcase-spec` / `/toolcase:spec`) — turn intent into a feature spec before any
    implementation: deterministic acceptance scenarios, the contract's stable
    strings, and an acceptance skeleton. Spec-first is unconditional — the
    size of the change decides how *small* the spec is, never whether one
    exists. The spec is written inline with the human and approved before
    build.
 
-2. **Build** (`/toolcase:build`) — implement with the law in the prompt
+2. **Build** (`$toolcase-build` / `/toolcase:build`) — implement with the law in the prompt
    (AGENTS.md) and the gates green continuously: run
    `run-checks.mjs --gates` and the repo's inner-loop tests as you go, not as
    a final cleanup. A red gate is fixed at the moment it turns red, when the
    cause is one edit old.
 
-3. **Review** (`/toolcase:review`) — run the battery the diff requires. The
+3. **Review** (`$toolcase-review` / `/toolcase:review`) — run the battery the diff requires. The
    *level* is computed (below); the battery's content stays creative —
    determinism picks when and how hard to look, never what the reviewer
    finds. The review ends by writing a **receipt**.
 
-4. **Ship** (`/toolcase:ship`) — verify the receipt against the *current*
+4. **Ship** (`$toolcase-ship` / `/toolcase:ship`) — verify the receipt against the *current*
    diff and merge `--no-ff`. No valid receipt, no merge — the command
    refuses with the exact remedy instead of proceeding.
 
@@ -102,7 +105,8 @@ allowed to be merely *noticed*.
 This process descends from the six-pack/swarmforge pipeline (specifier →
 coder → cleaner → architect → hardener → QA), now retired. The machine gates
 absorbed the architect and cleaner stages (import law, purity, confinement,
-naming are checks now); the specifier move is `/toolcase:spec`; the hardener
+naming are checks now); the specifier move is `$toolcase-spec` /
+`/toolcase:spec`; the hardener
 and QA stances live on inside the review battery. What survived is the
 doctrine: spec first, adversarial review of trust boundaries, and findings
 that become permanent checks.

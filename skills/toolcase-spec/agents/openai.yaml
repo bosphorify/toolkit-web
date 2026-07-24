@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolcase Spec"
+  short_description: "Turn intent into an approved feature spec"
+  default_prompt: "Use $toolcase-spec to draft an acceptance-focused feature spec."

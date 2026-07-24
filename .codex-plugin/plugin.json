@@ -1,0 +1,35 @@
+{
+  "name": "toolcase",
+  "version": "0.1.0",
+  "description": "Brand-agnostic engineering toolkit for FSD TypeScript apps: dependency graphs, structural checks, safe scaffolds, and a spec-to-ship review process.",
+  "author": {
+    "name": "bosphorify"
+  },
+  "homepage": "https://github.com/bosphorify/toolkit-web",
+  "repository": "https://github.com/bosphorify/toolkit-web",
+  "keywords": [
+    "feature-sliced-design",
+    "typescript",
+    "architecture",
+    "dependency-graph",
+    "code-review"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Toolcase",
+    "shortDescription": "FSD architecture checks and delivery workflows",
+    "longDescription": "Toolcase helps Codex adopt and enforce Feature-Sliced Design in TypeScript repositories, generate dependency maps and compliant slices, compute change blast radius, and run a receipt-backed spec, build, review, and ship workflow.",
+    "developerName": "bosphorify",
+    "category": "Engineering",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Adopt Toolcase in this TypeScript repository.",
+      "Run Toolcase structural checks and fix gate failures.",
+      "Review this diff at its required Toolcase level."
+    ]
+  }
+}

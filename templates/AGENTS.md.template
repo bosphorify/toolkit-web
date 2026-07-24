@@ -7,7 +7,8 @@ of them in the same change — never let them drift.**
 
 Two companions sit beside this law. `docs/philosophy.md` is the **teaching
 register** — the *why* behind these rules. The FSD dependency **map** is
-generated from the source by the toolcase plugin (`/toolcase:graph`);
+generated from the source by the toolcase plugin (`$toolcase-graph` in Codex,
+`/toolcase:graph` in Claude Code);
 `node <toolcase>/tools/fsd-graph.mjs --check` gates it, failing when a
 cross-slice debt edge drifts from `fsd-debt.json`.
 
@@ -92,7 +93,8 @@ segment separates:
 - in `model/`: `*-store.ts` is a framework-free store (no React import);
   `use-*.ts` is the React hook subscribing to it.
 
-`/toolcase:slice` generates this split by construction.
+`$toolcase-slice` (Codex) or `/toolcase:slice` (Claude Code) generates this
+split by construction.
 
 **Per-slice analytics (boxed telemetry).** Usage events are a slice concern
 with a standard, checkable shape — the stable-error-strings doctrine applied to
@@ -179,8 +181,9 @@ Each layer keeps only its irreplaceable job:
 ## The process
 
 Work moves spec → build → review → ship (the toolcase process feature —
-`docs/PROCESS.md` in the plugin; `/toolcase:spec`, `/toolcase:build`,
-`/toolcase:review`, `/toolcase:ship`):
+`docs/PROCESS.md` in the plugin; `$toolcase-spec`, `$toolcase-build`,
+`$toolcase-review`, `$toolcase-ship` in Codex, or their `/toolcase:*`
+counterparts in Claude Code):
 
 - **Spec-first is unconditional.** Every change starts from a spec —
   Gherkin in `features/*.feature` (deterministic, example-table parameters)
@@ -188,7 +191,8 @@ Work moves spec → build → review → ship (the toolcase process feature —
   the change decides how small the spec is, never whether one exists.
 - **The default weight is gates + two-pack**: implement with the structural
   gates green as you go, then a targeted adversarial review (L1).
-- **The full battery (L2) is COMPUTED, never remembered**: `/toolcase:ship`
+- **The full battery (L2) is COMPUTED, never remembered**: `$toolcase-ship`
+  / `/toolcase:ship`
   verifies a review receipt at the level `review-level.mjs` derives from the
   diff — blast radius into `process.trustSlices`, a new debt-ledger line, a
   contract-snapshot change, or a migrations-path change forces the full

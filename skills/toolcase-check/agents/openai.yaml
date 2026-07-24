@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolcase Check"
+  short_description: "Run and resolve Toolcase structural checks"
+  default_prompt: "Use $toolcase-check to run the structural gates and audits."

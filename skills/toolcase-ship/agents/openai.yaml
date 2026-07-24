@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolcase Ship"
+  short_description: "Verify the receipt and merge without bypasses"
+  default_prompt: "Use $toolcase-ship to verify and merge this change safely."

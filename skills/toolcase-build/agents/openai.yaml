@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolcase Build"
+  short_description: "Implement an approved spec with green gates"
+  default_prompt: "Use $toolcase-build to implement the approved specification."

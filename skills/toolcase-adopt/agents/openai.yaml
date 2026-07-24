@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolcase Adopt"
+  short_description: "Safely migrate a brownfield repo to FSD"
+  default_prompt: "Use $toolcase-adopt to assess this brownfield repository."
