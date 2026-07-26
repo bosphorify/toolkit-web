@@ -40,7 +40,9 @@ config.
   refuses to merge without a valid one. The L2 full battery carries the
   quality ladder (mutation audit, CRAP/DRY). Successor to the retired
   six-pack pipeline — the machine gates absorbed the architect/cleaner
-  stages.
+  stages. Its default `safe-local` autonomy carries a concrete scoped request
+  through behavior-preserving spec, build, review, and local commit; routine
+  notifications are exceptions-only.
 - **Capability-surface evidence** — a process guardrail against speculative
   interactive UI. Every new feature owns a stack-neutral `*.capability.json`
   sidecar; interactive evidence binds a changed
@@ -149,9 +151,9 @@ structurally** into the canonical FSD layout — the AS-IS mapping is
 scaffolding for a safe migration, not the destination. The split is
 explicit: **the Phase-0 scan may run unprompted** — detecting a
 compatible-but-unadopted repo and producing a READ-ONLY adoption report
-(repo shape, layer mapping guess, referee grade) is legitimate — but
-**every action is consent-gated**: the report is the consent artifact, and
-refactoring never begins on inference. Phase 2's ratchet seeds the debt
+(repo shape, layer mapping guess, referee grade) is legitimate. Writes require
+a concrete adoption request; that one scoped request authorizes routine,
+behavior-preserving phases without per-phase approval loops. Phase 2's ratchet seeds the debt
 ledger and allow-lists from reality (reason: `"pre-adoption"`), so gates go
 green immediately and NO new drift lands from day one; Phase 4 then pays
 that ledger down to zero by physically relocating code into the canonical

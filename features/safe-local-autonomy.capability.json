@@ -1,0 +1,16 @@
+{
+  "contract": "toolcase.capability-surface/v1",
+  "spec": "features/safe-local-autonomy.md",
+  "frontend": "none",
+  "scope": {
+    "sourceRoots": [
+      "docs",
+      "workflows",
+      "skills",
+      "templates",
+      "commands"
+    ]
+  },
+  "controls": [],
+  "negativeScopes": []
+}

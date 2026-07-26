@@ -61,6 +61,19 @@ reviewable event, never silent rot.
 Duplication in route-local code is acceptable until a second real consumer
 justifies extraction. Types and constants live next to their first user.
 
+**Safe-local autonomy is the default.** A concrete scoped request proceeds
+through behavior-preserving spec, build, computed review, and one scoped local
+commit without routine approval gates. Select the next evidence-backed refactor
+or hardening tranche autonomously. Prioritize and remediate clear reproducible
+security findings inside scope with regression evidence. With
+`process.autonomy.notifications: "exceptions-only"`, do not send standalone
+routine progress or completion notifications; give the required final handoff.
+Escalate only genuine product-policy ambiguity; credentials or spend,
+paid/provider calls, security configuration, production/shared migration,
+push/deploy/release/merge, destructive or irreversible action, unresolved
+behavior change, or a safety/resource limit. This authority never bypasses
+tests, gates, capability evidence, review, receipts, or scope purity.
+
 **Capability surfaces are evidence-bound.** A new user-invokable control that
 claims to start an agent, workflow, domain command, or mutation is not complete
 when it merely renders. Every new feature owns `*.capability.json` review evidence;

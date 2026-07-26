@@ -2,12 +2,14 @@
 
 The specifier move (docs/PROCESS.md): spec first, unconditionally — the size
 of the change decides how small the spec is, never whether one exists. This
-is done **inline with the human**: draft, show, revise, and get explicit
-approval before the Toolcase Build workflow starts.
+is derived from the user's concrete scoped request. Under safe-local autonomy,
+the request is intent authority; do not add routine spec/build approval gates.
 
 1. **Clarify intent.** Restate $ARGUMENTS as the observable behavior being
-   bought. Ask about anything genuinely ambiguous (one round, concrete
-   options); never guess a contract.
+   bought. Ask only when genuine product-policy ambiguity leaves materially
+   different valid outcomes (one round, concrete options); resolve routine
+   architecture choices from repository law and evidence. Never guess a
+   contract; otherwise continue.
 
 2. **Write the feature spec** in the repo's spec home (existing `features/`
    convention if present, else propose one):
@@ -37,6 +39,8 @@ approval before the Toolcase Build workflow starts.
    not a blank page. Include the capability-surface sidecar in the presented
    spec artifacts for every new feature.
 
-4. **Ask for approval.** Present the spec and skeleton; do not start
-   the Toolcase Build workflow (or dispatch any implementation) before the human
-   explicitly approves. On approval, commit the spec by explicit path.
+4. **Record the authority basis and continue.** State which scoped request
+   authorizes the spec. If no genuine ambiguity remains, do not ask for routine
+   spec or build approval: continue directly into the Toolcase Build workflow.
+   Keep the spec, skeleton, implementation, review evidence, and local commit in
+   one scoped delivery unless the user explicitly requested a spec-only stop.

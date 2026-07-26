@@ -26,12 +26,17 @@ Run the structural checks and act on the results.
    - `analytics-purity`: move the `track()` call to the wrapper callback or
      the service; the view just invokes the callback prop.
 
-3. For each **audit finding**, report it with a one-line proposed fix; apply
-   only the trivial ones (a rename, a missing fake stub) unless asked.
+3. For each **audit finding**, apply a clear behavior-preserving fix inside
+   the scoped request without another approval round. Prioritize clear,
+   reproducible security findings: add regression evidence, remediate, and
+   rerun the affected checks. Escalate only when a finding requires product
+   policy, external authority, destructive impact, behavior change, or exceeds
+   available safety/resource limits.
 
 4. Config edits that change what is enforced (tier moves, allow-list changes,
    socket additions) must be called out explicitly in your report — they are
    policy changes, not fixes.
 
-5. Re-run until gates are green; report the final summary table, what you
-   changed, and any policy edits.
+5. Re-run until gates are green. With exceptions-only notifications, avoid
+   standalone progress/completion pings; include the final summary, changes,
+   and policy edits in the task handoff.

@@ -16,10 +16,20 @@ paths from user input as data; prefer argument-array process APIs or careful
 quoting, especially for git refs.
 
 Toolcase has no MCP server, app connector, or hook dependency. Use Codex's
-normal filesystem, shell, review, approval, and user-input behavior. Preserve
-all consent gates in the canonical workflow: read-only phases may remain
-automatic where stated, but writes, refactors, spec approval, review
-receipts, and merges keep their documented boundaries.
+normal filesystem, shell, review, approval, and user-input behavior. Toolcase's
+default `process.autonomy.mode` is `safe-local`: a concrete scoped request
+authorizes behavior-preserving local edits through spec, build, review, and a
+scoped local commit. Do not ask for routine spec, tranche, review, or commit
+approval. With `notifications: exceptions-only`, avoid standalone routine
+progress or completion notifications; honor host-required updates and give one
+final task handoff.
+
+Stop only for genuine product-policy ambiguity; credentials, spend,
+paid/provider calls, security configuration, production/shared migrations,
+push, deploy, release, or merge; destructive/irreversible action; unresolved
+behavior change; unavailable safety evidence or resource limits; or unrelated
+user changes that prevent a clean scoped commit. Clear reproducible security
+findings inside scope are must-fix work, not a new approval gate.
 
 If the installed plugin root or the matching canonical workflow cannot be
 read, stop and report the missing path rather than guessing the workflow.

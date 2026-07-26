@@ -6,10 +6,10 @@ canonical FSD layout. The AS-IS layer mapping is temporary scaffolding that
 makes migration safe, never the destination. The split is explicit:
 **the Phase-0 scan may run unprompted** (when you detect a
 compatible-but-unadopted repo, scanning read-only and reporting is
-legitimate), but **every action is consent-gated** — refactoring never
-begins on inference. The adoption report is the consent artifact: present it
-and WAIT. Each later phase is separately consented, behavior-preserving, and
-ends with the repo's referee green.
+legitimate), but writes never begin merely because Toolcase was detected.
+One scoped adoption request authorizes the behavior-preserving phases that its
+objective requires. Do not request separate approval for each routine phase or
+slice; the adoption report selects the safe pace and tranche order.
 
 ## Phase 0 — scan (READ-ONLY) + adoption report
 
@@ -27,7 +27,9 @@ regression authority every later phase must keep green:
   characterization suite first — never refactor an untested repo.
 
 Present the report (shape, proposed layer mapping, referee grade, proposed
-phase plan) and **STOP — wait for explicit consent** before any phase below.
+phase plan). If the user only authorized assessment, stop. If the user
+requested adoption and the referee supports the next phase, continue without a
+new phase-approval loop.
 
 ## Phase 1 — observe (the mess made visible)
 
@@ -77,10 +79,15 @@ workflows govern changes, with the review level computed from the diff.
 
 ## Rules
 
-- Never run a phase the user has not consented to in this conversation;
-  never treat consent to one phase as consent to the next.
+- Never infer write authority from detection or a read-only assessment request.
+  A concrete adoption request is one scope grant for its routine,
+  behavior-preserving phases; it is not authority for product behavior,
+  credentials/spend, production/shared migration, push/deploy/release/merge,
+  destructive action, or unsafe work without regression authority.
 - Every phase is behavior-preserving; the referee runs green before and
   after.
+- Select and complete routine migration/security tranches autonomously, clear
+  security findings first. Stop only at the safe-local escalation boundary.
 - Config seeded from reality is honest debt, not hypocrisy — the ratchet's
   value is stopping NEW drift on day one.
 - Never describe toolcase as "law only" or structural migration as

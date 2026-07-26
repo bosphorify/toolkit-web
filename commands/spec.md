@@ -1,5 +1,5 @@
 ---
-description: Turn intent into a feature spec, acceptance skeleton, and contract strings — before any implementation
+description: Turn scoped intent into a feature spec and continue automatically unless material product-policy ambiguity remains
 argument-hint: "[what the user wants to build, in their words]"
 ---
 

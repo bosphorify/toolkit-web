@@ -1,5 +1,5 @@
 ---
-description: Compute the required review level, run that battery (architecture + adversarial), and write the receipt
+description: Compute the review level, run the battery, write the receipt, and close a scope-authorized delivery with a clean local commit
 argument-hint: "[gitref to diff against, default HEAD]"
 ---
 

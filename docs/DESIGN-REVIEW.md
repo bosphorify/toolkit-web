@@ -119,8 +119,10 @@ Next.js as “configurable in principle,” not compatible.
 
 **Stated.** `$toolcase-spec` / `/toolcase:spec` requires a spec before build,
 deterministic scenarios, stable contract strings, adversarial trust-boundary
-cases, a pending acceptance skeleton, and explicit human approval. Build binds
-those scenarios before review. The generated `AGENTS.md` names
+cases, and a pending acceptance skeleton. A concrete scoped request supplies
+intent authority under safe-local autonomy; only genuine product-policy
+ambiguity interrupts before build. Build binds those scenarios before review.
+The generated `AGENTS.md` names
 `features/*.feature` as the default contract home.
 
 **Not established.** Toolcase contains no Gherkin parser, `.feature` template,

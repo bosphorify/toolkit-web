@@ -13,6 +13,11 @@ continuously — never a final cleanup pass.
    their behavior lands. Stable strings come from the spec's contract-string
    constants — exported once, referenced everywhere.
 
+   Select the next routine tranche from current evidence: highest-risk clear
+   security issue first, then the smallest behavior-preserving refactor that
+   advances the approved objective. Do not return routine tranche selection to
+   the user as an approval menu.
+
 3. **Bind the capability surface.** Keep the feature spec's
    `*.capability.json` evidence current as behavior lands. For interactive
    agent/workflow/mutation controls it binds the control marker, approved intent, authorized
@@ -32,10 +37,17 @@ continuously — never a final cleanup pass.
    `node "<toolcase plugin root>/tools/process/capability-surface.mjs"
    <evidence.capability.json> --ref <comparison-ref>`.
 
+   A clear, reproducible security finding inside scope is a must-fix item:
+   add regression evidence, remediate it autonomously, and rerun the affected
+   gates/tests. Escalate only when remediation requires new product policy,
+   external authority, destructive impact, unresolved behavior change, or
+   unavailable safety evidence/resources.
+
 5. **Stop on contradiction.** If the spec and reality conflict (a scenario
    unimplementable as written, a contract string collision), stop and ask —
    never silently reinterpret an approved spec.
 
-6. **Close the loop**: full inner-loop suite green, gates green, then report
-   what changed and hand off to the Toolcase Review workflow (the review level is
-   computed there, not guessed here).
+6. **Close the loop**: full inner-loop suite green, gates green, then continue
+   directly to Toolcase Review (the level is computed there, not guessed).
+   Under exceptions-only notifications, do not emit a standalone build-complete
+   or review-approval request.

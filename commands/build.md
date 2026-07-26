@@ -1,6 +1,6 @@
 ---
-description: Implement the approved spec with the law in the prompt and the gates green as you go
-argument-hint: "[spec/feature to implement, default the most recently approved spec]"
+description: Implement the scope-authorized spec, remediate clear findings, and continue through review to a clean local commit
+argument-hint: "[spec/feature to implement, default the most recently scope-authorized spec]"
 ---
 
 Read `${CLAUDE_PLUGIN_ROOT}/workflows/build.md` completely and follow it.

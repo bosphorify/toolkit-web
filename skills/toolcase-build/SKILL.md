@@ -1,6 +1,6 @@
 ---
 name: toolcase-build
-description: Implement an explicitly approved Toolcase feature specification while following repository law, building slice by slice, binding acceptance scenarios, and keeping structural gates and inner-loop tests green. Use when the user asks to build or implement an approved spec in a Toolcase-managed repository.
+description: Implement a scoped Toolcase feature specification through green gates, capability evidence, computed review, and safe local commit while autonomously remediating clear in-scope security findings.
 ---
 
 # Toolcase Build
@@ -9,5 +9,6 @@ description: Implement an explicitly approved Toolcase feature specification whi
 2. Read `../../workflows/build.md` completely.
 3. Resolve the runtime placeholders and follow the canonical build
    workflow exactly.
-4. Require an approved spec, stop on contract contradictions, and hand the
-   completed diff to `$toolcase-review`.
+4. Require a scope-authorized spec, autonomously select routine safe tranches
+   and fix clear security findings, stop on material contradictions, and
+   continue the completed diff to `$toolcase-review`.

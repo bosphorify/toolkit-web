@@ -9,9 +9,9 @@ remembered by a person.
 
 ```text
 $toolcase-spec  →  $toolcase-build  →  $toolcase-review  →  $toolcase-ship
- intent → spec      implement with       battery at the       verify receipt,
- with the human     gates green as       computed level,      then merge
-                    you go               write the receipt    --no-ff
+ scoped intent →    implement with       battery at the       explicit verify,
+ smallest spec      gates green as       computed level,      then merge
+                    you go               receipt + commit     --no-ff
 ```
 
 The Codex names above correspond to Claude Code's `/toolcase:spec`,
@@ -23,8 +23,8 @@ The Codex names above correspond to Claude Code's `/toolcase:spec`,
    implementation: deterministic acceptance scenarios, the contract's stable
    strings, and an acceptance skeleton. Spec-first is unconditional — the
    size of the change decides how *small* the spec is, never whether one
-   exists. The spec is written inline with the human and approved before
-   build.
+   exists. A concrete scoped request supplies intent authority; only genuine
+   product-policy ambiguity interrupts before build.
 
 2. **Build** (`$toolcase-build` / `/toolcase:build`) — implement with the law in the prompt
    (AGENTS.md) and the gates green continuously: run
@@ -40,6 +40,38 @@ The Codex names above correspond to Claude Code's `/toolcase:spec`,
 4. **Ship** (`$toolcase-ship` / `/toolcase:ship`) — verify the receipt against the *current*
    diff and merge `--no-ff`. No valid receipt, no merge — the command
    refuses with the exact remedy instead of proceeding.
+
+## Safe-local autonomy
+
+`process.autonomy.mode: "safe-local"` is the default operating protocol. A
+concrete scoped request authorizes behavior-preserving local work through
+spec, build, computed review, and one scoped local commit. Agents select the
+next evidence-backed refactor or hardening tranche without returning a menu
+for routine approval. A clean review is commit authority; it is not push,
+deploy, release, merge, or migration authority.
+
+`process.autonomy.notifications: "exceptions-only"` suppresses standalone
+routine progress, tranche-selection, review-completion, and commit-completion
+notifications. Host-required updates and the final task handoff remain.
+
+Clear, reproducible security findings inside the approved scope are prioritized
+and remediated autonomously with regression evidence. They are must-fix review
+findings and cannot be silently deferred or declined into a passing receipt.
+
+Escalate only at one of these boundaries:
+
+- genuine product-policy ambiguity with materially different valid outcomes;
+- credentials or spend, paid/provider calls, or security configuration;
+- a production/shared migration;
+- push, deploy, release, or merge;
+- a destructive or irreversible action;
+- an unresolved behavior change beyond the approved spec;
+- a safety or resource limit, including unavailable regression authority or
+  unrelated user changes that prevent a clean scoped commit.
+
+Specs, gates, tests, capability-surface evidence, computed review, and receipts
+remain mandatory. Autonomy removes redundant approval loops; it does not remove
+evidence or widen scope.
 
 ## Capability surface evidence
 

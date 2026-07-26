@@ -7,8 +7,9 @@ first, opinion second.
 
 1. **Compute the level**:
    `node "<toolcase plugin root>/tools/process/review-level.mjs" <comparison-ref>`
-   → `{ level, reasons[], diffHash }`. If **L0** (docs/comments only), say
-   so and stop — no review, no receipt needed.
+   → `{ level, reasons[], diffHash }`. If **L0** (docs/comments only), skip the
+   architecture/adversarial battery and receipt, verify scope purity and any
+   capability evidence, then continue to the safe-local close step.
 
 2. Gather evidence:
    - `node "<toolcase plugin root>/tools/fsd-graph.mjs" --changed <comparison-ref>`
@@ -44,6 +45,10 @@ first, opinion second.
      binding. Changed presentational UI may be negative-scoped. A scoped UI
      change under `frontend: none`, an omitted invokable control, or a failing
      capability-surface validator is a must-fix finding.
+   - **Safe-local autonomy**: verify the diff remains inside the scoped request,
+     behavior changes are spec-bound, and no external/destructive boundary was
+     crossed. Routine tranche choice, review approval, and local commit are not
+     escalation points.
 
 4. **L1 targeted adversarial pass**: behavioral equivalence with the spec
    (does the code do exactly what was approved — no more); stale references
@@ -64,11 +69,27 @@ first, opinion second.
    "consider" (audit-tier / judgment). No praise padding; if the diff is
    clean, say exactly that.
 
+   A clear security finding is always must-fix and cannot be declined into a
+   passing review. Remediate it with regression evidence and recompute review,
+   unless the fix crosses an explicit safe-local escalation boundary.
+
 7. **Write the receipt** (the flywheel rule is law — every finding becomes a
    docs/CHECKS.md row or a documented decline here):
    `node "<toolcase plugin root>/tools/process/receipt.mjs" write
    --level <computed> --verdict <pass|fail> [--finding "…"]…
    [--decline "…"]… <comparison-ref>`
    Verdict is `pass` only when every must-fix finding is fixed (re-run the
-   level computation after fixes — the hash changed) or documented as a
-   decline with its why.
+   level computation after fixes — the hash changed). Declines are for
+   non-blocking consider findings only; a must-fix, security finding, or
+   unresolved behavior change cannot be declined into a pass.
+
+8. **Close safe-local delivery.** When the required receipt verifies (or L0
+   requires none), no must-fix finding remains, and `git status --short` plus
+   diff evidence contain only approved-scope changes, create the scoped local
+   commit automatically for a scope-authorized delivery. Stage only the exact
+   reviewed paths, recheck status/diff scope, then commit. Do not request review
+   or commit approval and do not send a standalone completion notification. A
+   request explicitly limited to review remains review-only and does not
+   authorize a commit. Stop before push, deploy, release, merge,
+   production/shared migration, credentials, spend, security configuration,
+   destructive action, unresolved behavior change, or a safety/resource limit.
