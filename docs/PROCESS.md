@@ -41,6 +41,31 @@ The Codex names above correspond to Claude Code's `/toolcase:spec`,
    diff and merge `--no-ff`. No valid receipt, no merge — the command
    refuses with the exact remedy instead of proceeding.
 
+## Capability surface evidence
+
+A user-visible control that claims to trigger an agent, workflow, domain
+command, or mutation is a product capability, not presentation. Every new feature
+spec declares its frontend mode and source roots in a `*.capability.json`
+sidecar. This includes `none`, so later UI drift remains detectable.
+Interactive changes bind the exact control marker to:
+
+1. approved user intent;
+2. an authorized API/domain-command entrypoint plus authority marker;
+3. an observable/persisted effect, or an explicitly visible `dev-only` label;
+4. an acceptance scenario.
+
+The validator binds the sidecar mode to the spec's exact
+`Frontend: <mode>` declaration.
+
+Presentational UI remains lawful through negative-scope evidence. A spec with
+`frontend: none` rejects UI changes within its declared source roots.
+
+`tools/process/capability-surface.mjs <evidence.capability.json> --ref <gitref>`
+validates exact source/spec markers and emits diff/evidence hashes, covered UI
+files, and findings. It is review evidence, not a framework parser: the reviewer
+must still identify any invokable control omitted from the sidecar. A missing
+binding or validator failure is must-fix.
+
 ## Review levels — deterministic from the diff
 
 Computed by `tools/process/review-level.mjs` from `git diff` vs the target

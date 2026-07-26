@@ -41,6 +41,12 @@ config.
   quality ladder (mutation audit, CRAP/DRY). Successor to the retired
   six-pack pipeline — the machine gates absorbed the architect/cleaner
   stages.
+- **Capability-surface evidence** — a process guardrail against speculative
+  interactive UI. Every new feature owns a stack-neutral `*.capability.json`
+  sidecar; interactive evidence binds a changed
+  user-invokable control to intent, authorized entrypoint, effect/dev-only
+  label, and acceptance; negative scopes preserve presentational UI, while
+  `frontend: none` rejects scoped UI changes.
 - **Workflows** — Codex skills `$toolcase-init`, `$toolcase-adopt`,
   `$toolcase-slice`, `$toolcase-graph`, `$toolcase-check`,
   `$toolcase-changed`, `$toolcase-spec`, `$toolcase-build`,

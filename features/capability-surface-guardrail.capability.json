@@ -1,0 +1,14 @@
+{
+  "contract": "toolcase.capability-surface/v1",
+  "spec": "features/capability-surface-guardrail.md",
+  "frontend": "none",
+  "scope": {
+    "sourceRoots": [
+      "tools/process",
+      "workflows",
+      "templates"
+    ]
+  },
+  "controls": [],
+  "negativeScopes": []
+}

@@ -14,6 +14,13 @@ first, opinion second.
    - `node "<toolcase plugin root>/tools/fsd-graph.mjs" --changed <comparison-ref>`
      (blast radius)
    - `node "<toolcase plugin root>/tools/run-checks.mjs" --all` (gates + audits)
+   - For every changed `*.capability.json`, and every sidecar governing a
+     changed UI file by declared source root,
+     `node "<toolcase plugin root>/tools/process/capability-surface.mjs"
+     <evidence.capability.json> --ref <comparison-ref>`.
+     The JSON result is diff- and evidence-hash-bound review evidence. A changed
+     UI file with no governing sidecar, or with multiple governing sidecars, is
+     a must-fix finding.
    - `git diff <comparison-ref>` (default `HEAD`) for the actual changes.
 
 3. **Architecture pass** (every level ≥ L1) — structure against the law
@@ -30,11 +37,19 @@ first, opinion second.
    - **Seams**: does new external IO arrive behind a fake/live pair? Do new
      env reads land in a declared module? Are stable error strings exported
      once and referenced, never retyped?
+   - **Capability surface**: identify every new user-invokable control that
+     claims to start an agent, workflow, domain command, or mutation. It must
+     appear in capability-surface evidence with intent, authorized entrypoint
+     and authority, observable effect or visible dev-only label, and acceptance
+     binding. Changed presentational UI may be negative-scoped. A scoped UI
+     change under `frontend: none`, an omitted invokable control, or a failing
+     capability-surface validator is a must-fix finding.
 
 4. **L1 targeted adversarial pass**: behavioral equivalence with the spec
    (does the code do exactly what was approved — no more); stale references
    outside typecheck's reach (strings, paths, docs, env var names, test
-   selectors); and what the gates can't see (logic inversions, boundary
+   selectors); speculative controls that render but never reach the declared
+   domain flow; and what the gates can't see (logic inversions, boundary
    conditions, missed error paths).
 
 5. **L2 full battery** (in addition): multi-lens adversarial review — the

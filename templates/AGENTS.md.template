@@ -61,6 +61,18 @@ reviewable event, never silent rot.
 Duplication in route-local code is acceptable until a second real consumer
 justifies extraction. Types and constants live next to their first user.
 
+**Capability surfaces are evidence-bound.** A new user-invokable control that
+claims to start an agent, workflow, domain command, or mutation is not complete
+when it merely renders. Every new feature owns `*.capability.json` review evidence;
+interactive evidence binds
+the exact control marker to approved user intent, an authorized entrypoint and
+authority seam, an observable/persisted effect (or a visible `dev-only` label),
+and an acceptance scenario. Presentational UI is allowed through explicit
+negative scope. A spec declaring `frontend: none` forbids scoped UI changes.
+Specs declare the mode with the exact line `Frontend: <mode>`.
+Validate the evidence with the Toolcase
+`tools/process/capability-surface.mjs` process tool.
+
 ## Public API of a slice
 
 Every multi-file slice exposes a root `index.ts` with named exports — the
