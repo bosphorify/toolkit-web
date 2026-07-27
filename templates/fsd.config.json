@@ -22,11 +22,14 @@
   "viewPackages": ["react"],
   "workbenchRoute": "/workbench",
   "process": {
-    "$comment": "The process feature (docs/PROCESS.md). autonomy safe-local means a scoped request proceeds through behavior-preserving local commit without routine approval gates; exceptions-only suppresses standalone routine notifications. The escalation boundary remains law, not an allow-list. trustSlices: slice ids whose blast-radius reach forces an L2 full-battery review. receiptsDir: review receipts. migrationPaths: repo-root-relative prefixes whose changes force L2.",
+    "$comment": "The process feature (docs/PROCESS.md). autonomy safe-local means a scoped request proceeds through behavior-preserving local commit without routine approval gates; exceptions-only suppresses standalone routine notifications. The escalation boundary remains law, not an allow-list. outcomeLedgers and staticPlaneDir make per-outcome evidence and deterministic brownfield discovery durable. trustSlices: slice ids whose blast-radius reach forces an L2 full-battery review. receiptsDir: review receipts. migrationPaths: repo-root-relative prefixes whose changes force L2.",
     "autonomy": {
       "mode": "safe-local",
       "notifications": "exceptions-only"
     },
+    "outcomeLedgers": "features/*.outcomes.json",
+    "staticPlaneDir": ".toolcase/static",
+    "pipelineParallelism": 1,
     "trustSlices": [],
     "receiptsDir": ".toolcase/reviews",
     "migrationPaths": ["{{MIGRATIONS_DIR}}"]

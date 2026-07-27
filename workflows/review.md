@@ -8,8 +8,10 @@ first, opinion second.
 1. **Compute the level**:
    `node "<toolcase plugin root>/tools/process/review-level.mjs" <comparison-ref>`
    → `{ level, reasons[], diffHash }`. If **L0** (docs/comments only), skip the
-   architecture/adversarial battery and receipt, verify scope purity and any
-   capability evidence, then continue to the safe-local close step.
+   architecture/adversarial battery and receipt, but still validate scope
+   purity, capability evidence, and every outcome ledger. Outcome evidence is
+   mandatory including L0; review weight never waives it. When those validations
+   pass, continue to the safe-local close step.
 
 2. Gather evidence:
    - `node "<toolcase plugin root>/tools/fsd-graph.mjs" --changed <comparison-ref>`
@@ -23,6 +25,14 @@ first, opinion second.
      UI file with no governing sidecar, or with multiple governing sidecars, is
      a must-fix finding.
    - `git diff <comparison-ref>` (default `HEAD`) for the actual changes.
+   - For every changed `*.outcomes.json`, and every ledger governing a changed
+     feature, run
+     `node "<toolcase plugin root>/tools/process/outcome-ledger.mjs"
+     <task.outcomes.json>`.
+     Confirm the revision/hash-bound static plane, accepted behavior baseline
+     or decision record, explicit capability/provider topology, non-idle
+     immediate queue, sequential admissions/handoffs, and independent QA
+     target-state admission.
 
 3. **Architecture pass** (every level ≥ L1) — structure against the law
    (AGENTS.md) and the why (docs/philosophy.md):
@@ -49,6 +59,17 @@ first, opinion second.
      behavior changes are spec-bound, and no external/destructive boundary was
      crossed. Routine tranche choice, review approval, and local commit are not
      escalation points.
+   - **Evidence state**: compare every assertion with the validator's highest
+     evidenced state. Connection/provider success cannot prove audio
+     input/output; a write cannot prove persistence without authenticated
+     readback; a local commit cannot prove deployment; review cannot prove live
+     behavior.
+   - **Observatory projection**: graph nodes/edges come only from the canonical
+     hash-bound graph. A verified preview requires its portable fixture
+     manifest, Target Preview Host, and verification evidence. Inferred,
+     hypothetical, failed, blocked, and unproved states remain visible.
+     An external blocker is terminal `Blocked` for its outcome and names the
+     exact next authority; it is never reported as continuing work.
 
 4. **L1 targeted adversarial pass**: behavioral equivalence with the spec
    (does the code do exactly what was approved — no more); stale references
@@ -88,7 +109,10 @@ first, opinion second.
    diff evidence contain only approved-scope changes, create the scoped local
    commit automatically for a scope-authorized delivery. Stage only the exact
    reviewed paths, recheck status/diff scope, then commit. Do not request review
-   or commit approval and do not send a standalone completion notification. A
+   or commit approval and do not send a standalone completion notification.
+   A local commit is never deployment/live evidence. Emit terminal completion
+   only when every requested outcome reaches its target and independent QA
+   admission passes. A
    request explicitly limited to review remains review-only and does not
    authorize a commit. Stop before push, deploy, release, merge,
    production/shared migration, credentials, spend, security configuration,

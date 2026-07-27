@@ -50,7 +50,10 @@ export function collectDiff(ref, root) {
     .split('\n').filter(Boolean).map(posix);
   const files = [...new Set([...tracked, ...untracked])].sort();
   const patches = files.map((f) => {
-    if (!tracked.includes(f)) {
+    // A newly added file must hash identically before and after `git add`.
+    // Git emits a full patch once it is staged, while an untracked file has
+    // no diff at all, so normalize both states to the same add-file record.
+    if (atRef(root, ref, f) === null) {
       const p = join(root, f);
       return `--- /dev/null\n+++ b/${f}\n${existsSync(p) ? readFileSync(p, 'utf8') : ''}`;
     }

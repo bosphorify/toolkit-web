@@ -9,6 +9,7 @@ the plugin:
 3. `docs/philosophy.md`
 4. `fsd-debt.json`
 5. one CI snippet pasted into the existing workflow
+6. `.toolcase/reviews/` merged into the existing `.gitignore`
 
 Steps:
 
@@ -44,6 +45,8 @@ Steps:
    - Copy `<toolcase plugin root>/templates/philosophy.md` to
      `docs/philosophy.md` as-is.
    - Copy `<toolcase plugin root>/templates/fsd-debt.json` to `fsd-debt.json`.
+   - Add `.toolcase/reviews/` to the existing `.gitignore`; a receipt must not
+     enter the diff whose hash it proves.
    - Show the user `<toolcase plugin root>/templates/ci.yml.snippet` and add
      the gate step to the existing CI workflow.
 

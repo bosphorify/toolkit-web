@@ -73,6 +73,42 @@ Specs, gates, tests, capability-surface evidence, computed review, and receipts
 remain mandatory. Autonomy removes redundant approval loops; it does not remove
 evidence or widen scope.
 
+## Control plane and outcome evidence
+
+Toolcase's control plane is the durable source of truth for brownfield
+discovery, developer decisions, outcomes, capability/provider topology,
+sequential admissions, QA, queue state, and release authority.
+
+Before migration, deterministic scripts generate a revision/hash-bound static
+plane: inventory, canonical graph, routes/public surfaces, server/data
+boundaries, UI surfaces, tests, and evidence index. Static facts prove
+structure, not intent or runtime behavior. The Archaeologist/Specifier attaches
+evidence-linked behavior candidates classified as proven, inferred, or
+hypothesis. Untested current behavior remains a hypothesis. Material ambiguity
+produces a concise per-feature question and versioned decision; other eligible
+features continue.
+
+Every requested outcome lives in `*.outcomes.json` with prohibited behaviors,
+target state, acceptance-evidence requirements, capability matrix, durable
+prioritized queue, and the states `Specified`, `Implemented`, `Tested`,
+`Runtime-Verified`, `Deployed`, `Live-Verified`, or terminal `Blocked`.
+`tools/process/outcome-ledger.mjs` computes the highest evidenced state. No
+review level, speed setting, connection, compile, provider response, receipt,
+or commit promotes it by inference.
+
+Logical ownership is sequential and resource-aware by default:
+Archaeologist/Specifier → Coder → Cleaner → Architect → Hardener → independent
+QA. Durable handoffs bind each admission to every outcome. Completion is QA
+admission for every target outcome, not code/review/local-commit completion.
+The immediate dispatcher advances the highest-priority eligible item; an open
+decision blocks only its feature.
+
+Observatory is a read-only projection of the canonical graph and validated
+control-plane artifacts. It never invents nodes, edges, previews, or success.
+Verified previews require a portable fixture manifest, Target Preview Host,
+and evidence. Inferred, hypothetical, failed, blocked, deployed, live, and
+unproved states remain distinct and visible.
+
 ## Capability surface evidence
 
 A user-visible control that claims to trigger an agent, workflow, domain
@@ -145,8 +181,22 @@ that the required review happened:
   tree changed after review) is invalid — exit nonzero with the reason. A
   required level of L0 verifies with no receipt at all.
 
-Commit the receipts if you want the review trail in history; the verify step
-only needs them present at ship time.
+Keep the configured receipt directory ignored from the reviewed Git diff:
+including a receipt in the diff it hashes would make the proof
+self-referential. Receipts remain local durable review/ship evidence; archive a
+post-commit copy separately when longer retention is required.
+
+## Control-plane tools
+
+- `tools/process/static-plane.mjs --revision <commit> [--config <path>]
+  [--config-source revision|working-tree] [--out <directory>]` — archives the
+  selected commit and generates the hash-bound structural artifacts. A
+  pre-adoption observation config is permitted only as an explicit,
+  separately hashed working-tree input.
+- `tools/process/outcome-ledger.mjs <task.outcomes.json>` — validates the
+  control-plane contract, computes each outcome's highest evidenced state, and
+  verifies every static artifact and evidence-source hash through the public
+  CLI.
 
 ## The flywheel rule (law)
 

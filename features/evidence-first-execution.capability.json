@@ -1,0 +1,18 @@
+{
+  "contract": "toolcase.capability-surface/v1",
+  "spec": "features/evidence-first-execution.md",
+  "frontend": "none",
+  "scope": {
+    "sourceRoots": [
+      "tools/process",
+      "features",
+      "docs",
+      "workflows",
+      "commands",
+      "skills",
+      "templates"
+    ]
+  },
+  "controls": [],
+  "negativeScopes": []
+}

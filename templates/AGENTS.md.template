@@ -86,6 +86,32 @@ Specs declare the mode with the exact line `Frontend: <mode>`.
 Validate the evidence with the Toolcase
 `tools/process/capability-surface.mjs` process tool.
 
+**Completion is outcome- and evidence-bound.** Every managed delivery owns a
+durable `*.outcomes.json` control-plane ledger. Before brownfield migration,
+generate deterministic revision/hash-bound inventory, graph, route/public
+surface, server-boundary, UI-surface, test, and evidence-index artifacts.
+Record existing behavior as proven, inferred, or hypothesis; no migration may
+claim preservation without an accepted behavior map plus versioned decisions
+or explicit no-ambiguity evidence.
+
+Fill the capability matrix before build for UI input/output, transport,
+provider, tools, mutations, persistence, and cost. Multiple providers require
+explicit hybrid routing. Run logical admissions sequentially with parallelism
+one by default: Archaeologist/Specifier → Coder → Cleaner → Architect →
+Hardener → QA. Every handoff is durable and source-tagged. QA independently
+drives the public UI/CLI and verifies final observable state; defects return
+through the scoped fix loop.
+
+Agents assert only the highest evidenced state: `Specified`, `Implemented`,
+`Tested`, `Runtime-Verified`, `Deployed`, `Live-Verified`, or terminal
+`Blocked`. A connection, compile, provider response, review receipt, or local
+commit cannot prove a higher state. Completion requires every requested
+outcome's target evidence and QA admission. A write requires authenticated
+readback when declared; voice requires input plus output runtime proof. The
+immediate prioritized queue may not remain idle while eligible scoped work
+exists. Open developer questions block only their feature. User updates are
+source-tagged decision-required or terminal handoffs, never routine progress.
+
 ## Public API of a slice
 
 Every multi-file slice exposes a root `index.ts` with named exports — the

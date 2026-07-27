@@ -13,8 +13,15 @@ slice; the adoption report selects the safe pace and tranche order.
 
 ## Phase 0 — scan (READ-ONLY) + adoption report
 
-No file is written or modified. Survey: repo shape (source dir, tsconfig
-path alias, framework, routes home), a best-guess FSD layer mapping (or
+No application file is written or modified. For the selected immutable Git
+revision, deterministically generate hash-bound inventory, canonical graph,
+route/public-surface, server/data-boundary, UI-surface, test, and evidence-index
+artifacts. If the selected revision has no Toolcase config yet, use an explicit
+repository-local observation config with `--config-source working-tree`; bind
+its exact path and sha256 hash into the manifest and every artifact. Never
+silently treat a proposed classification as revision-owned fact. Survey: repo
+shape (source dir, tsconfig path alias, framework,
+routes home), a best-guess FSD layer mapping (or
 "not FSD-shaped; here is the mapping I would propose"), existing test
 infrastructure, and the repo-root inventory. Grade the **referee** — the
 regression authority every later phase must keep green:
@@ -40,6 +47,15 @@ so every lateral/upward cable is visible. Run all checks in **audit tier
 only** (empty `gate` list) — reports, no red CI. Deliverable: the map and an
 honest findings list.
 
+For each selected route/slice, the Archaeologist/Specifier consumes the static
+plane plus existing code/tests/docs and records behavior candidates as proven,
+inferred, or hypothesis with confidence and evidence. Ask the developer only
+scenario-specific questions whose answers materially change behavior, policy,
+authority, or migration handling; persist answers as versioned decisions tied
+to the spec. An open question blocks only its feature while another eligible
+queue item advances. No behavior-preservation claim exists without this
+baseline plus resolved decisions or explicit no-ambiguity evidence.
+
 ## Phase 2 — ratchet (green today, no new drift tomorrow)
 
 Seed `fsd-debt.json` with **ALL** existing lateral/upward edges, each with
@@ -61,7 +77,8 @@ convention). Referee green between every step.
 
 ## Phase 4 — migrate (the structural move)
 
-Physically relocate code into the canonical FSD directory tree
+Physically relocate code into the canonical FSD directory tree only after the
+feature's behavior baseline and decisions are accepted. Then
 (`app/pages/widgets/features/entities/shared` under `srcDir`), at the pace
 the referee grade allows — slice by slice, imports updated, referee green
 after every move. Each move rewrites `fsd.config.json` from AS-IS mapping
@@ -74,7 +91,8 @@ not optional and not "someday": adoption is incomplete until it lands.
 
 Adopt the process feature (docs/PROCESS.md): fill `process.trustSlices`
 (auth/quota/signing/payment slices), `process.migrationPaths`, and
-`receiptsDir`; from then on the Toolcase Spec, Build, Review, and Ship
+`receiptsDir`; add that receipt directory to `.gitignore` so its proof is not
+part of the diff it hashes. From then on the Toolcase Spec, Build, Review, and Ship
 workflows govern changes, with the review level computed from the diff.
 
 ## Rules

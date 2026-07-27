@@ -49,6 +49,15 @@ config.
   user-invokable control to intent, authorized entrypoint, effect/dev-only
   label, and acceptance; negative scopes preserve presentational UI, while
   `frontend: none` rejects scoped UI changes.
+- **Control-plane outcome evidence** — `tools/process/outcome-ledger.mjs`
+  validates brownfield behavior baselines and decisions, a full capability/
+  provider/cost matrix, the sequential Archaeologist/Specifier → Coder →
+  Cleaner → Architect → Hardener → QA admissions, durable prioritized
+  dispatch, and per-outcome evidence states through runtime/deploy/live.
+  Completion requires independent QA admission; receipts and commits never
+  masquerade as runtime or release proof. Observatory is specified as a
+  read-only projection of revision/hash-bound static artifacts and this ledger,
+  never hand-authored graph or preview data.
 - **Workflows** — Codex skills `$toolcase-init`, `$toolcase-adopt`,
   `$toolcase-slice`, `$toolcase-graph`, `$toolcase-check`,
   `$toolcase-changed`, `$toolcase-spec`, `$toolcase-build`,
@@ -247,7 +256,7 @@ workflows/                   platform-neutral canonical workflows
 tools/fsd-graph.mjs          graph + --check + --changed + --html
 tools/run-checks.mjs         tiered orchestrator (the CI entry)
 tools/checks/*.mjs           one rule each
-tools/process/               review-level (L0/L1/L2) + receipt (write/verify)
+tools/process/               review, receipts, static plane, outcome/capability evidence
 tools/lib/                   shared core (config, graph build, HTML page)
 templates/                   AGENTS.md, philosophy, config, ledger, CI, slices
 docs/CHECKS.md               the check manifest (implemented + planned)
